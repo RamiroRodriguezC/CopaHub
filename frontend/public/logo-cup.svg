@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="56 68 400 380" width="100%" height="100%">
+  <defs>
+    <linearGradient id="copaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00FFA3" />
+      <stop offset="50%" stop-color="#00E676" />
+      <stop offset="100%" stop-color="#00B048" />
+    </linearGradient>
+    <linearGradient id="handleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00FFA3" />
+      <stop offset="100%" stop-color="#00A040" />
+    </linearGradient>
+    <linearGradient id="lusterGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35" />
+      <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0" />
+    </linearGradient>
+    <linearGradient id="goldStar" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#CCFFE6" />
+    </linearGradient>
+  </defs>
+
+  <g id="trophy-mark">
+    <!-- Left Handle -->
+    <path d="M 162 136 
+             C 96 136 74 176 74 218 
+             C 74 270 114 300 170 302 
+             L 170 268 
+             C 134 266 110 246 110 218 
+             C 110 186 126 168 162 168 
+             Z" 
+          fill="url(#handleGrad)" />
+
+    <!-- Right Handle -->
+    <path d="M 350 136 
+             C 416 136 438 176 438 218 
+             C 438 270 398 300 342 302 
+             L 342 268 
+             C 378 266 402 246 402 218 
+             C 402 186 386 168 350 168 
+             Z" 
+          fill="url(#handleGrad)" />
+
+    <!-- Base Pedestal (Bottom plate) -->
+    <rect x="172" y="402" width="168" height="28" rx="14" fill="url(#copaGrad)" />
+
+    <!-- Base Pedestal (Top tier) -->
+    <path d="M 200 368 L 312 368 L 302 402 L 210 402 Z" fill="url(#copaGrad)" />
+
+    <!-- Stem -->
+    <path d="M 238 298 L 274 298 L 268 368 L 244 368 Z" fill="url(#copaGrad)" />
+    <!-- Stem Collar Ring -->
+    <rect x="228" y="324" width="56" height="12" rx="6" fill="#00FFA3" />
+
+    <!-- Chalice Bowl -->
+    <path d="M 156 100 
+             L 356 100 
+             C 356 100 358 210 318 262 
+             C 284 302 256 306 256 306 
+             C 256 306 228 302 194 262 
+             C 154 210 156 100 156 100 
+             Z" 
+          fill="url(#copaGrad)" />
+
+    <!-- Chalice Luster/Sheen (Left side elegant light reflection) -->
+    <path d="M 156 100 
+             L 256 100 
+             C 256 100 256 306 256 306 
+             C 228 302 194 262 194 262 
+             C 154 210 156 100 156 100 
+             Z" 
+          fill="url(#lusterGrad)" />
+
+    <!-- Top Rim -->
+    <rect x="144" y="86" width="224" height="22" rx="11" fill="#00FFA3" />
+
+    <!-- Star of Victory in chalice center -->
+    <path d="M 256 148 
+             L 264.5 168.5 
+             L 286.5 168.5 
+             L 269 181 
+             L 275.5 201.5 
+             L 256 189 
+             L 236.5 201.5 
+             L 243 181 
+             L 225.5 168.5 
+             L 247.5 168.5 
+             Z" 
+          fill="url(#goldStar)" />
+  </g>
+</svg>
