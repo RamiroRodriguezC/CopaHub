@@ -198,15 +198,6 @@ function TournamentAdminSettings({ tournament, user: _user, onSectionChange, onT
 
   if (!tournament) return null
 
-  const statusColor =
-    tournament.status === 'FINALIZADO'
-      ? 'primary'
-      : tournament.status === 'EN_CURSO'
-      ? 'success'
-      : tournament.status === 'PUBLICADO'
-      ? 'info'
-      : 'warning'
-
   return (
     <Box sx={{ mt: 3, maxWidth: 860, mx: 'auto', pb: 4 }}>
       {/* Encabezado del Panel */}
@@ -215,23 +206,6 @@ function TournamentAdminSettings({ tournament, user: _user, onSectionChange, onT
         <Typography variant="h5" sx={{ fontWeight: 700, color: 'white' }}>
           Ajustes del Torneo
         </Typography>
-        <Chip
-          label={
-            tournament.status === 'FINALIZADO'
-              ? 'Torneo: FINALIZADO 🏆'
-              : `Torneo: ${tournament.status || 'BORRADOR'}`
-          }
-          color={statusColor}
-          size="small"
-          sx={{
-            fontWeight: 700,
-            ml: 'auto',
-            ...(tournament.status === 'FINALIZADO' && {
-              bgcolor: '#FFD700',
-              color: '#000',
-            }),
-          }}
-        />
       </Stack>
       <Typography variant="body2" sx={{ color: 'grey.400', mb: 3 }}>
         Panel de control y acciones de administración para organizadores y moderadores de este torneo.
