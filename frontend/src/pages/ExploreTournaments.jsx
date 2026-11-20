@@ -47,10 +47,29 @@ function ExploreTournaments() {
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Navbar />
       <Container sx={{ pb: 8 }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} sx={{ mt: 8, mb: 4, gap: 2 }}>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          justifyContent="space-between"
+          alignItems={{ sm: 'center' }}
+          sx={{
+            mt: { xs: 3, sm: 4, md: 6 },
+            mb: { xs: 2.5, sm: 3, md: 4 },
+            gap: 1,
+          }}
+        >
           <Box>
-            <Typography variant="h3">Torneos</Typography>
-            <Typography variant="body1" color="grey.500">
+            <Typography
+              variant="h4"
+              component="h1"
+              sx={{
+                fontWeight: 800,
+                fontSize: { xs: '1.5rem', sm: '1.9rem', md: '2.4rem' },
+                letterSpacing: -0.5,
+              }}
+            >
+              Explorar Torneos
+            </Typography>
+            <Typography variant="body2" color="grey.400" sx={{ mt: 0.5 }}>
               {user ? 'Explorá torneos abiertos y anotá a tu equipo' : 'Explorá torneos abiertos e inscribite'}
             </Typography>
           </Box>

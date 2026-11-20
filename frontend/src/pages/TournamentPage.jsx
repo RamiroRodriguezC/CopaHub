@@ -100,46 +100,22 @@ function TournamentPage() {
         isOrganizer={canManage}
       />
       <Container sx={{ pb: 8 }}>
-        <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: 'wrap', alignItems: 'center', gap: 0.5 }}>
-          {/* Chip de estado actual del torneo */}
-          <Chip
-            label={
-              tournament.status === 'FINALIZADO'
-                ? 'Torneo: FINALIZADO 🏆'
-                : `Torneo: ${tournament.status || 'BORRADOR'}`
-            }
-            color={
-              tournament.status === 'EN_CURSO'
-                ? 'success'
-                : tournament.status === 'PUBLICADO'
-                ? 'info'
-                : tournament.status === 'FINALIZADO'
-                ? 'primary'
-                : 'warning'
-            }
-            size="small"
-            sx={{
-              fontWeight: 700,
-              ...(tournament.status === 'FINALIZADO' && {
-                bgcolor: '#FFD700',
-                color: '#000',
-              }),
-            }}
-          />
-
-          {/* Jugador no inscripto: CTA a la página de inscripción */}
-          {!canManage && inscription.state === 'none' && registrationOpen && (
-            <Button size="small" variant="contained" color="primary" startIcon={<AssignmentTurnedInIcon />} onClick={() => navigate(`/torneos/${tournament._id}/inscripcion`)}>
-              Inscribirme
-            </Button>
-          )}
-          {!canManage && inscription.state === 'pendiente' && (
-            <Chip icon={<PendingActionsIcon />} label="Solicitud pendiente de aprobación" color="warning" size="small" variant="outlined" />
-          )}
-          {!canManage && inscription.state === 'inscripto' && (
-            <Chip icon={<CheckCircleIcon />} label="Ya inscripto" color="primary" size="small" variant="outlined" />
-          )}
-        </Stack>
+        {/* Jugador no inscripto o estado de inscripción */}
+        {!canManage && (inscription.state === 'pendiente' || inscription.state === 'inscripto' || (inscription.state === 'none' && registrationOpen)) && (
+          <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: 'wrap', alignItems: 'center', gap: 0.5 }}>
+            {inscription.state === 'none' && registrationOpen && (
+              <Button size="small" variant="contained" color="primary" startIcon={<AssignmentTurnedInIcon />} onClick={() => navigate(`/torneos/${tournament._id}/inscripcion`)}>
+                Inscribirme
+              </Button>
+            )}
+            {inscription.state === 'pendiente' && (
+              <Chip icon={<PendingActionsIcon />} label="Solicitud pendiente de aprobación" color="warning" size="small" variant="outlined" />
+            )}
+            {inscription.state === 'inscripto' && (
+              <Chip icon={<CheckCircleIcon />} label="Ya inscripto" color="primary" size="small" variant="outlined" />
+            )}
+          </Stack>
+        )}
 
         {/* Hero Card de Coronación de Campeón (cuando el torneo finalizó) */}
         {tournament.status === 'FINALIZADO' && (

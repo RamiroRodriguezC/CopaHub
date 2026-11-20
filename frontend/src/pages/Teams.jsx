@@ -36,24 +36,46 @@ function Teams() {
     <>
       <Navbar />
       <Container sx={{ pb: 8 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 8, mb: 4, flexWrap: 'wrap', gap: 2 }}>
-          <Typography variant="h3">
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            mt: { xs: 3, sm: 4, md: 6 },
+            mb: { xs: 2.5, sm: 3, md: 4 },
+            flexWrap: 'wrap',
+            gap: 1.5,
+          }}
+        >
+          <Typography
+            variant="h4"
+            component="h1"
+            sx={{
+              fontWeight: 800,
+              fontSize: { xs: '1.5rem', sm: '1.9rem', md: '2.4rem' },
+              letterSpacing: -0.5,
+            }}
+          >
             Mis Equipos
           </Typography>
-          <Stack direction="row" spacing={1.5}>
+          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
             <Button
               variant="outlined"
               color="primary"
+              size="small"
               startIcon={<GroupAddIcon />}
               onClick={() => setJoinOpen(true)}
+              sx={{ fontWeight: 600, borderRadius: 2, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}
             >
               Unirme con código
             </Button>
             <Button
               variant="contained"
               color="primary"
+              size="small"
               startIcon={<AddIcon />}
               onClick={() => setCreateOpen(true)}
+              sx={{ fontWeight: 700, borderRadius: 2, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}
             >
               Crear Equipo
             </Button>

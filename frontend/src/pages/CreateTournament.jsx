@@ -123,8 +123,17 @@ function CreateTournament() {
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Navbar />
       <Container>
-        <Stack spacing={2} sx={{ mt: 8, mb: 4 }}>
-          <Typography variant="h3" sx={{ textAlign: 'center' }}>
+        <Stack spacing={2} sx={{ mt: { xs: 3, sm: 4, md: 6 }, mb: { xs: 2.5, sm: 3, md: 4 } }}>
+          <Typography
+            variant="h4"
+            component="h1"
+            sx={{
+              textAlign: 'center',
+              fontWeight: 800,
+              fontSize: { xs: '1.5rem', sm: '1.9rem', md: '2.4rem' },
+              letterSpacing: -0.5,
+            }}
+          >
             Crear Torneo
           </Typography>
 
