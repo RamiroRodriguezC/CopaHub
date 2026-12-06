@@ -23,7 +23,7 @@ export const create = handle(async (req) => {
 });
 
 export const update = handle(async (req) => {
-  const data = await teamsService.update(req.params.id, req.body);
+  const data = await teamsService.update(req.params.id, req.body, req.user?.id, req.user?.globalRole);
   return { data };
 });
 

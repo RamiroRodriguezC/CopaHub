@@ -16,11 +16,13 @@ import {
   Avatar,
   Box,
   CircularProgress,
+  Typography,
 } from '@mui/material'
 import ShieldIcon from '@mui/icons-material/Shield'
 import { useAuth } from '../../hooks/useAuth'
 import { useSports } from '../../hooks/useSportsConfig'
 import { createTeam } from '../../data/teams'
+import ImageUploadControls from '../shared/ImageUploadControls'
 
 function formatSportName(name = '') {
   return name.replace(/_/g, ' ')
@@ -174,14 +176,20 @@ function CreateTeamModal({ open, onClose, onSuccess }) {
               )}
             </FormControl>
 
-            <TextField
-              label="URL del escudo / logo (opcional)"
-              fullWidth
-              value={logoURL}
-              onChange={(e) => setLogoURL(e.target.value)}
-              placeholder="https://ejemplo.com/logo.png"
-              helperText="Enlace público a una imagen cuadrada recomendada."
-            />
+            <Box>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'grey.300', mb: 1 }}>
+                Escudo / Logo del equipo (opcional)
+              </Typography>
+              <ImageUploadControls
+                value={logoURL}
+                onChange={setLogoURL}
+                onError={setError}
+                uploadLabel="Subir logo"
+                removeLabel="Quitar logo"
+                urlPlaceholder="https://ejemplo.com/logo.png"
+                disabled={loading}
+              />
+            </Box>
           </Stack>
         </DialogContent>
 

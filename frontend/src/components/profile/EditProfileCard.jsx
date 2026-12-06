@@ -1,11 +1,8 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import {
   Paper, Box, Typography, Stack, TextField, Button,
   Chip, Alert, CircularProgress, Divider,
 } from '@mui/material'
-import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
-import LinkIcon from '@mui/icons-material/Link'
-import DeleteIcon from '@mui/icons-material/Delete'
 import CheckIcon from '@mui/icons-material/Check'
 import SaveIcon from '@mui/icons-material/Save'
 import RestartAltIcon from '@mui/icons-material/RestartAlt'
@@ -19,6 +16,7 @@ import { useSports } from '../../hooks/useSportsConfig'
 import { syncSports } from '../../data/sportsConfig'
 import { updateUserProfile } from '../../data/users'
 import UserAvatar from '../shared/UserAvatar'
+import ImageUploadControls from '../shared/ImageUploadControls'
 
 // Formateo amigable de nombres de deportes
 function formatSportName(name = '') {
@@ -43,47 +41,8 @@ function getSportIcon(name = '') {
   return <FitnessCenterIcon fontSize="small" />
 }
 
-// Compresión client-side de imágenes subidas a máx 400x400 para mantenerlas livianas
-function processImageFile(file) {
-  return new Promise((resolve, reject) => {
-    if (!file.type.startsWith('image/')) {
-      reject(new Error('El archivo seleccionado no es una imagen válida.'))
-      return
-    }
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      const img = new Image()
-      img.onload = () => {
-        const maxDim = 400
-        let { width, height } = img
-        if (width > maxDim || height > maxDim) {
-          if (width > height) {
-            height = Math.round((height * maxDim) / width)
-            width = maxDim
-          } else {
-            width = Math.round((width * maxDim) / height)
-            height = maxDim
-          }
-        }
-        const canvas = document.createElement('canvas')
-        canvas.width = width
-        canvas.height = height
-        const ctx = canvas.getContext('2d')
-        ctx.drawImage(img, 0, 0, width, height)
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.85)
-        resolve(dataUrl)
-      }
-      img.onerror = () => reject(new Error('Error al decodificar la imagen.'))
-      img.src = e.target.result
-    }
-    reader.onerror = () => reject(new Error('Error al leer el archivo.'))
-    reader.readAsDataURL(file)
-  })
-}
-
 export default function EditProfileCard({ user }) {
   const sports = useSports()
-  const fileInputRef = useRef(null)
 
   // Sincronizar catálogo completo de deportes desde el backend
   useEffect(() => {
@@ -99,10 +58,6 @@ export default function EditProfileCard({ user }) {
   const [selectedSports, setSelectedSports] = useState(() =>
     (user?.sportsInterests || []).map((id) => (typeof id === 'object' ? id._id : String(id)))
   )
-
-  // Modos de entrada de foto
-  const [showUrlInput, setShowUrlInput] = useState(false)
-  const [tempUrl, setTempUrl] = useState('')
 
   // Estados de feedback y guardado
   const [saving, setSaving] = useState(false)
@@ -150,37 +105,6 @@ export default function EditProfileCard({ user }) {
     )
   }, [user, photoURL, bio, name, lastName, phoneNumber, selectedSports])
 
-  // Manejador de subida de archivo
-  const handleFileChange = async (e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setErrorMsg('')
-    try {
-      const compressedDataUrl = await processImageFile(file)
-      setPhotoURL(compressedDataUrl)
-      setShowUrlInput(false)
-    } catch (err) {
-      setErrorMsg(err.message || 'Error al procesar la imagen seleccionada')
-    } finally {
-      if (fileInputRef.current) fileInputRef.current.value = ''
-    }
-  }
-
-  // Manejador de aplicación de URL de imagen
-  const handleApplyUrl = () => {
-    if (!tempUrl.trim()) return
-    setPhotoURL(tempUrl.trim())
-    setTempUrl('')
-    setShowUrlInput(false)
-  }
-
-  // Quitar foto de perfil
-  const handleRemovePhoto = () => {
-    setPhotoURL('')
-    setShowUrlInput(false)
-    setTempUrl('')
-  }
-
   // Toggle de selección de deportes de interés
   const handleToggleSport = (sportId) => {
     const idStr = String(sportId)
@@ -200,8 +124,6 @@ export default function EditProfileCard({ user }) {
     setSelectedSports(
       (user.sportsInterests || []).map((id) => (typeof id === 'object' ? id._id : String(id)))
     )
-    setShowUrlInput(false)
-    setTempUrl('')
     setErrorMsg('')
   }
 
@@ -295,78 +217,14 @@ export default function EditProfileCard({ user }) {
             />
 
             {/* Acciones de foto */}
-            <Stack spacing={1} sx={{ flexGrow: 1 }}>
-              <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ gap: 1 }}>
-                <input
-                  type="file"
-                  accept="image/*"
-                  ref={fileInputRef}
-                  style={{ display: 'none' }}
-                  onChange={handleFileChange}
-                />
-                <Button
-                  variant="outlined"
-                  size="small"
-                  startIcon={<PhotoCameraIcon />}
-                  onClick={() => fileInputRef.current?.click()}
-                  sx={{ textTransform: 'none', fontWeight: 600 }}
-                >
-                  Subir foto
-                </Button>
-
-                <Button
-                  variant="text"
-                  size="small"
-                  startIcon={<LinkIcon />}
-                  onClick={() => setShowUrlInput((v) => !v)}
-                  sx={{ textTransform: 'none', color: 'grey.300' }}
-                >
-                  Pegar enlace
-                </Button>
-
-                {photoURL && (
-                  <Button
-                    variant="text"
-                    color="error"
-                    size="small"
-                    startIcon={<DeleteIcon />}
-                    onClick={handleRemovePhoto}
-                    sx={{ textTransform: 'none' }}
-                  >
-                    Quitar foto
-                  </Button>
-                )}
-              </Stack>
-
-              {/* Input desplegable para URL directa */}
-              {showUrlInput && (
-                <Stack direction="row" spacing={1} sx={{ mt: 1, maxWidth: 450 }}>
-                  <TextField
-                    size="small"
-                    placeholder="https://ejemplo.com/mifoto.jpg"
-                    value={tempUrl}
-                    onChange={(e) => setTempUrl(e.target.value)}
-                    fullWidth
-                    sx={{
-                      '& .MuiInputBase-input': { fontSize: '0.875rem' },
-                    }}
-                  />
-                  <Button
-                    variant="contained"
-                    size="small"
-                    onClick={handleApplyUrl}
-                    disabled={!tempUrl.trim()}
-                    sx={{ textTransform: 'none' }}
-                  >
-                    Aplicar
-                  </Button>
-                </Stack>
-              )}
-
-              <Typography variant="caption" color="grey.500">
-                Formatos recomendados: JPG, PNG o WebP. Se optimiza automáticamente.
-              </Typography>
-            </Stack>
+            <ImageUploadControls
+              value={photoURL}
+              onChange={setPhotoURL}
+              onError={setErrorMsg}
+              uploadLabel="Subir foto"
+              removeLabel="Quitar foto"
+              urlPlaceholder="https://ejemplo.com/mifoto.jpg"
+            />
           </Stack>
         </Box>
 

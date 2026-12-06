@@ -30,8 +30,10 @@ import RefreshIcon from '@mui/icons-material/Refresh'
 import KeyIcon from '@mui/icons-material/Key'
 import PersonRemoveIcon from '@mui/icons-material/PersonRemove'
 import ExitToAppIcon from '@mui/icons-material/ExitToApp'
+import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
 import Navbar from '../components/layout/Navbar'
 import UserAvatar from '../components/shared/UserAvatar'
+import ImageUploadControls from '../components/shared/ImageUploadControls'
 import TournamentCard from '../components/tournament/TournamentCard'
 import { SportsTag } from '../components/Tags'
 import { useTeam } from '../hooks/useTeams'
@@ -44,6 +46,7 @@ import {
   fetchTeamInviteCode,
   regenerateTeamInviteCode,
   removeMemberFromTeam,
+  updateTeam,
 } from '../data/teams'
 
 function Team() {
@@ -85,6 +88,11 @@ function Team() {
   const [memberToRemove, setMemberToRemove] = useState(null)
   const [leaveDialogOpen, setLeaveDialogOpen] = useState(false)
   const [actionLoading, setActionLoading] = useState(false)
+
+  // Estado para edición de logo del equipo
+  const [logoDialogOpen, setLogoDialogOpen] = useState(false)
+  const [draftLogo, setDraftLogo] = useState('')
+  const [logoError, setLogoError] = useState('')
 
   // Cargar el código de invitación si el usuario es capitán o admin
   useEffect(() => {
@@ -151,6 +159,27 @@ function Team() {
     }
   }
 
+  const handleOpenLogoDialog = () => {
+    setDraftLogo(team?.logoURL || '')
+    setLogoError('')
+    setLogoDialogOpen(true)
+  }
+
+  const handleSaveLogo = async () => {
+    if (!team?._id) return
+    setActionLoading(true)
+    setLogoError('')
+    try {
+      await updateTeam(team._id, { logoURL: draftLogo.trim() })
+      setLogoDialogOpen(false)
+      setSnack('Logo del equipo actualizado.')
+    } catch (err) {
+      setLogoError(err.message || 'Error al actualizar el logo del equipo.')
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
   if (!user) return null
   if (!team) {
     return (
@@ -185,13 +214,34 @@ function Team() {
         </Box>
 
         <Stack direction="row" spacing={3} alignItems="center" sx={{ mb: 3 }}>
-          <Avatar
-            src={team.logoURL || undefined}
-            variant="rounded"
-            sx={{ width: 100, height: 100, bgcolor: '#333', fontSize: '2.5rem' }}
-          >
-            {team.name?.charAt(0).toUpperCase()}
-          </Avatar>
+          <Box sx={{ position: 'relative', display: 'inline-flex' }}>
+            <Avatar
+              src={team.logoURL || undefined}
+              variant="rounded"
+              sx={{ width: 100, height: 100, bgcolor: '#333', fontSize: '2.5rem' }}
+            >
+              {team.name?.charAt(0).toUpperCase()}
+            </Avatar>
+            {isCaptain && (
+              <Tooltip title="Cambiar escudo / logo">
+                <IconButton
+                  size="small"
+                  onClick={handleOpenLogoDialog}
+                  sx={{
+                    position: 'absolute',
+                    bottom: -6,
+                    right: -6,
+                    bgcolor: 'primary.main',
+                    color: '#000',
+                    border: '2px solid #121212',
+                    '&:hover': { bgcolor: 'primary.light' },
+                  }}
+                >
+                  <PhotoCameraIcon sx={{ fontSize: 16 }} />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Box>
           <Box>
             <Typography variant="h4" sx={{ fontWeight: 700 }}>
               {team.name}
@@ -420,6 +470,64 @@ function Team() {
             onClick={handleConfirmLeaveTeam}
           >
             {actionLoading ? 'Saliendo...' : 'Abandonar'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Diálogo para editar el escudo / logo del equipo */}
+      <Dialog
+        open={logoDialogOpen}
+        onClose={() => (actionLoading ? undefined : setLogoDialogOpen(false))}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle sx={{ fontWeight: 700 }}>Escudo / Logo del equipo</DialogTitle>
+        <DialogContent dividers>
+          <Stack spacing={2.5}>
+            {logoError && (
+              <Alert severity="error" onClose={() => setLogoError('')}>
+                {logoError}
+              </Alert>
+            )}
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2.5} alignItems={{ xs: 'flex-start', sm: 'center' }}>
+              <Avatar
+                src={draftLogo.trim() || undefined}
+                variant="rounded"
+                sx={{
+                  width: 80,
+                  height: 80,
+                  bgcolor: '#262626',
+                  fontSize: '2rem',
+                  fontWeight: 700,
+                  border: '2px solid',
+                  borderColor: 'primary.main',
+                }}
+              >
+                {team.name?.charAt(0).toUpperCase()}
+              </Avatar>
+              <ImageUploadControls
+                value={draftLogo}
+                onChange={setDraftLogo}
+                onError={setLogoError}
+                uploadLabel="Subir logo"
+                removeLabel="Quitar logo"
+                urlPlaceholder="https://ejemplo.com/logo.png"
+                disabled={actionLoading}
+              />
+            </Stack>
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={() => setLogoDialogOpen(false)} disabled={actionLoading} color="inherit">
+            Cancelar
+          </Button>
+          <Button
+            variant="contained"
+            disabled={actionLoading || draftLogo.trim() === (team?.logoURL || '')}
+            onClick={handleSaveLogo}
+            startIcon={actionLoading ? <CircularProgress size={18} color="inherit" /> : null}
+          >
+            {actionLoading ? 'Guardando...' : 'Guardar logo'}
           </Button>
         </DialogActions>
       </Dialog>

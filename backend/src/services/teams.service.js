@@ -100,14 +100,24 @@ export const create = async (data) => {
   return team;
 };
 
-export const update = async (id, data) => {
+export const update = async (id, data, requesterId, requesterRole) => {
   requireDB();
+
+  const existing = await Team.findOne({ _id: id, isDeleted: false });
+  if (!existing) throw new AppError(ErrorType.TEAM_NOT_FOUND);
+
+  if (
+    requesterId &&
+    String(existing.capitanId) !== String(requesterId) &&
+    requesterRole !== 'ADMIN'
+  ) {
+    throw new AppError(ErrorType.FORBIDDEN, 'Solo el capitán del equipo o un administrador puede editarlo.');
+  }
 
   const errors = validate(data, true);
   if (errors.length) throw new AppError(ErrorType.VALIDATION_ERROR, errors.join('; '));
 
   const team = await Team.findByIdAndUpdate(id, data, { new: true, runValidators: true });
-  if (!team) throw new AppError(ErrorType.TEAM_NOT_FOUND);
   return team;
 };
 

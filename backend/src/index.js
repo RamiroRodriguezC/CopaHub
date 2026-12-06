@@ -31,7 +31,7 @@ const PORT = process.env.PORT || 5000;
 
 // Middlewares globales
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
 
 // Rutas públicas
 app.use('/api/sports', sportsRoutes);

@@ -29,6 +29,18 @@ export async function createTeam(teamData) {
   return team
 }
 
+export async function updateTeam(teamId, teamData) {
+  const json = await apiFetch(`/teams/${teamId}`, {
+    method: 'PUT',
+    body: JSON.stringify(teamData),
+  })
+  const team = json.data
+  if (team) {
+    await db.teams.put(team)
+  }
+  return team
+}
+
 export async function joinTeamByCode(code, currentUserId) {
   const json = await apiFetch('/teams/join', {
     method: 'POST',

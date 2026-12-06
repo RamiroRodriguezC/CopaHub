@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Box } from '@mui/material'
 
 function isValidHttpUrl(string) {
@@ -8,6 +8,10 @@ function isValidHttpUrl(string) {
 
 function CompetitorPhoto({ logoURL, displayName, size = 28 }) {
   const [imageError, setImageError] = useState(false)
+
+  useEffect(() => {
+    setImageError(false)
+  }, [logoURL])
   const letter = (displayName || '?')[0].toUpperCase()
   const showImage = Boolean(logoURL) && isValidHttpUrl(logoURL) && !imageError
 
