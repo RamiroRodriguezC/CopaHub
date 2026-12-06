@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { useNavigate, useParams, Link as RouterLink } from 'react-router-dom'
 import {
   Container, Typography, Stack, Box, Card, CardContent, Button, TextField,
-  FormControl, InputLabel, Select, MenuItem, Alert, Chip, Divider, Snackbar,
+  FormControl, InputLabel, Select, MenuItem, Alert, AlertTitle, Chip, Divider, Snackbar,
 } from '@mui/material'
 import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
@@ -65,6 +65,20 @@ function InscriptionPage() {
       (isTeamSport ? String(a.participantId) !== String(user?._id) : true)
   )
 
+  const myRejected = useMemo(() => {
+    if (!tournament) return null
+    const rejected = (myApplications || [])
+      .filter((a) => a && String(a.tournamentId) === String(tournament._id) && a.status === 'RECHAZADA')
+      .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0))
+    return rejected[0] || null
+  }, [myApplications, tournament])
+
+  const rejectedTeamName = useMemo(() => {
+    if (!isTeamSport || !myRejected) return null
+    const found = (myTeams || []).find((t) => String(t._id) === String(myRejected.participantId))
+    return found?.name || null
+  }, [isTeamSport, myRejected, myTeams])
+
   const isFull = tournament?.maxRegistrations > 0 &&
     (tournament.participantes?.length || 0) >= tournament.maxRegistrations
 
@@ -126,6 +140,22 @@ function InscriptionPage() {
         {!myParticipation && myPending && (
           <Alert severity="info" sx={{ mb: 3 }}>
             Ya enviaste una solicitud de inscripción. Está pendiente de aprobación por el organizador.
+          </Alert>
+        )}
+        {!myParticipation && !myPending && myRejected && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            <AlertTitle sx={{ fontWeight: 700 }}>
+              Tu solicitud anterior{rejectedTeamName ? ` (${rejectedTeamName})` : ''} fue rechazada
+            </AlertTitle>
+            {myRejected.notesOrganizador ? (
+              <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
+                Motivo: {myRejected.notesOrganizador}
+              </Typography>
+            ) : (
+              <Typography variant="body2">
+                El organizador no especificó un motivo. Podés volver a enviar una solicitud si cumplís con los requisitos.
+              </Typography>
+            )}
           </Alert>
         )}
         {isFull && !myParticipation && !myPending && (

@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Container, Box, Stack, Button, Chip, CircularProgress, Card, CardContent, Typography } from '@mui/material'
+import { Container, Box, Stack, Button, Chip, CircularProgress, Card, CardContent, Typography, Alert, AlertTitle } from '@mui/material'
 import AssignmentTurnedInIcon from '@mui/icons-material/AssignmentTurnedIn'
 import PendingActionsIcon from '@mui/icons-material/PendingActions'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
@@ -68,6 +68,12 @@ function TournamentPage() {
       (a) => String(a.tournamentId) === String(tournament._id) && a.status === 'PENDIENTE'
     )
     if (myPending) return { state: 'pendiente' }
+
+    const rejectedApps = (myApplications || [])
+      .filter((a) => String(a.tournamentId) === String(tournament._id) && a.status === 'RECHAZADA')
+      .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0))
+    if (rejectedApps.length > 0) return { state: 'rechazada', application: rejectedApps[0] }
+
     return { state: 'none' }
   }, [tournament, user, myApplications])
 
@@ -101,18 +107,38 @@ function TournamentPage() {
       />
       <Container sx={{ pb: 8 }}>
         {/* Jugador no inscripto o estado de inscripción */}
-        {!canManage && (inscription.state === 'pendiente' || inscription.state === 'inscripto' || (inscription.state === 'none' && registrationOpen)) && (
-          <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: 'wrap', alignItems: 'center', gap: 0.5 }}>
-            {inscription.state === 'none' && registrationOpen && (
-              <Button size="small" variant="contained" color="primary" startIcon={<AssignmentTurnedInIcon />} onClick={() => navigate(`/torneos/${tournament._id}/inscripcion`)}>
-                Inscribirme
-              </Button>
+        {!canManage && (inscription.state === 'pendiente' || inscription.state === 'inscripto' || inscription.state === 'rechazada' || (inscription.state === 'none' && registrationOpen)) && (
+          <Stack spacing={1.5} sx={{ mt: 2 }}>
+            {inscription.state === 'rechazada' && (
+              <Alert severity="error">
+                <AlertTitle sx={{ fontWeight: 700, mb: inscription.application?.notesOrganizador ? 0.5 : 0 }}>
+                  Tu solicitud de inscripción fue rechazada
+                </AlertTitle>
+                {inscription.application?.notesOrganizador ? (
+                  <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
+                    Motivo: {inscription.application.notesOrganizador}
+                  </Typography>
+                ) : (
+                  <Typography variant="body2">
+                    El organizador no especificó un motivo.
+                  </Typography>
+                )}
+              </Alert>
             )}
-            {inscription.state === 'pendiente' && (
-              <Chip icon={<PendingActionsIcon />} label="Solicitud pendiente de aprobación" color="warning" size="small" variant="outlined" />
-            )}
-            {inscription.state === 'inscripto' && (
-              <Chip icon={<CheckCircleIcon />} label="Ya inscripto" color="primary" size="small" variant="outlined" />
+            {(inscription.state === 'pendiente' || inscription.state === 'inscripto' || ((inscription.state === 'none' || inscription.state === 'rechazada') && registrationOpen)) && (
+              <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 0.5 }}>
+                {(inscription.state === 'none' || inscription.state === 'rechazada') && registrationOpen && (
+                  <Button size="small" variant="contained" color="primary" startIcon={<AssignmentTurnedInIcon />} onClick={() => navigate(`/torneos/${tournament._id}/inscripcion`)}>
+                    {inscription.state === 'rechazada' ? 'Volver a inscribirme' : 'Inscribirme'}
+                  </Button>
+                )}
+                {inscription.state === 'pendiente' && (
+                  <Chip icon={<PendingActionsIcon />} label="Solicitud pendiente de aprobación" color="warning" size="small" variant="outlined" />
+                )}
+                {inscription.state === 'inscripto' && (
+                  <Chip icon={<CheckCircleIcon />} label="Ya inscripto" color="primary" size="small" variant="outlined" />
+                )}
+              </Stack>
             )}
           </Stack>
         )}
