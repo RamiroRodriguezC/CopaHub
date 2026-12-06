@@ -16,7 +16,7 @@ export const FRONTEND_ERRORS = {
   FIELD_NOT_FOUND:      { icon: Explore,      color: '#ff6d00', defaultMessage: 'La cancha no fue encontrada.',                 imageUrl: null },
   PAGE_NOT_FOUND:       { icon: Explore,      color: '#ff6d00', defaultMessage: 'La página que buscas no existe.',              imageUrl: null },
   VALIDATION_ERROR:     { icon: Error,        color: '#f44336', defaultMessage: 'Datos inválidos.',                             imageUrl: null },
-  INVALID_CREDENTIALS:  { icon: Error,        color: '#f44336', defaultMessage: 'Credenciales inválidas.',                     imageUrl: null },
+  INVALID_CREDENTIALS:  { icon: Error,        color: '#f44336', defaultMessage: 'El mail o la contraseña ingresados son incorrectos.', imageUrl: null },
   UNAUTHORIZED:         { icon: Error,        color: '#f44336', defaultMessage: 'Acceso denegado.',                             imageUrl: null },
   FORBIDDEN:            { icon: Error,        color: '#f44336', defaultMessage: 'No tienes permisos.',                          imageUrl: null },
   CONFLICT:             { icon: Error,        color: '#ff6d00', defaultMessage: 'El recurso ya existe.',                        imageUrl: null },

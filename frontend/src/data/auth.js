@@ -10,7 +10,7 @@ export async function login(email, password) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
   })
-  if (!res.ok) throw new Error('Credenciales inválidas')
+  if (!res.ok) throw new Error('El mail o la contraseña ingresados son incorrectos')
 
   const { usuario, token } = await res.json()
   localStorage.setItem('token', token)

@@ -7,7 +7,7 @@ export const ErrorType = Object.freeze({
   APPLICATION_NOT_FOUND: Object.freeze({ type: 'APPLICATION_NOT_FOUND', code: 404, defaultMessage: 'La solicitud no fue encontrada.' }),
   FIELD_NOT_FOUND:      Object.freeze({ type: 'FIELD_NOT_FOUND',      code: 404, defaultMessage: 'La cancha no fue encontrada.' }),
   VALIDATION_ERROR:     Object.freeze({ type: 'VALIDATION_ERROR',     code: 400, defaultMessage: 'Datos inválidos.' }),
-  INVALID_CREDENTIALS:  Object.freeze({ type: 'INVALID_CREDENTIALS',  code: 400, defaultMessage: 'Credenciales inválidas.' }),
+  INVALID_CREDENTIALS:  Object.freeze({ type: 'INVALID_CREDENTIALS',  code: 400, defaultMessage: 'El mail o la contraseña ingresados son incorrectos.' }),
   UNAUTHORIZED:         Object.freeze({ type: 'UNAUTHORIZED',         code: 401, defaultMessage: 'Acceso denegado.' }),
   FORBIDDEN:            Object.freeze({ type: 'FORBIDDEN',            code: 403, defaultMessage: 'No tienes permisos.' }),
   CONFLICT:             Object.freeze({ type: 'CONFLICT',             code: 409, defaultMessage: 'El recurso ya existe.' }),
