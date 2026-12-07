@@ -7,7 +7,7 @@ import { AppError } from '../utils/AppError.js';
 import { ErrorType } from '../constants/errorTypes.js';
 import Tournament from '../models/TournamentsModel.js';
 import { requireDB } from '../config/db.js';
-import { isValidEmail } from '../utils/validation.js';
+import { isValidEmail, isValidPhone } from '../utils/validation.js';
 
 const EXCLUDED = '-hashedPassword';
 
@@ -16,9 +16,19 @@ const validate = (data, isUpdate = false) => {
 
   if (!isUpdate || data.name !== undefined) {
     if (!data.name || typeof data.name !== 'string') errors.push('name es requerido');
+    else if (data.name.trim().length > 60) errors.push('name no puede superar los 60 caracteres');
   }
   if (!isUpdate || data.lastName !== undefined) {
     if (!data.lastName || typeof data.lastName !== 'string') errors.push('lastName es requerido');
+    else if (data.lastName.trim().length > 60) errors.push('lastName no puede superar los 60 caracteres');
+  }
+  if (data.phoneNumber !== undefined && data.phoneNumber !== '') {
+    if (!isValidPhone(data.phoneNumber)) {
+      errors.push('phoneNumber debe contener solo números (entre 6 y 20 dígitos)');
+    }
+  }
+  if (data.bio !== undefined && typeof data.bio === 'string' && data.bio.length > 300) {
+    errors.push('bio no puede superar los 300 caracteres');
   }
   if (!isUpdate || data.email !== undefined) {
     if (!data.email) errors.push('email es requerido');

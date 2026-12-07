@@ -43,8 +43,8 @@ const ScheduleConfigSchema = new Schema({
   matchDays: { type: [Number], default: [6, 0] }, // 0: Dom, 1: Lun, ..., 6: Sab
   startTime: { type: String, default: '14:00' },
   endTime: { type: String, default: '21:00' },
-  slotDurationMinutes: { type: Number, default: 90 },
-  restDaysBetweenRounds: { type: Number, default: 6 },
+  slotDurationMinutes: { type: Number, default: 90, min: 15, max: 1440 },
+  restDaysBetweenRounds: { type: Number, default: 6, min: 0, max: 365 },
   fieldIds: [{ type: Schema.Types.ObjectId, ref: 'Field' }],
 }, { _id: false });
 
@@ -59,9 +59,9 @@ const roundSchema = new Schema({
 });
 
 const TournamentSchema = new Schema({
-  title: { type: String, required: true },
+  title: { type: String, required: true, maxlength: 100 },
   url_logo: { type: String, default: '' },
-  description: { type: String, default: '' },
+  description: { type: String, default: '', maxlength: 1000 },
   organizerId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   sportConfigId: { type: Schema.Types.ObjectId, ref: 'SportsConfig', required: true },
   rules: {
@@ -91,24 +91,24 @@ const TournamentSchema = new Schema({
   isOnline: { type: Boolean, default: false },
   
   location:{
-    city: { type: String, default: '' },
-    country: { type: String, default: '' }
+    city: { type: String, default: '', maxlength: 80 },
+    country: { type: String, default: '', maxlength: 80 }
   },
 
-  maxRegistrations: { type: Number, default: 0 },
+  maxRegistrations: { type: Number, default: 0, min: 0 },
   startDate: { type: Date },
   endDate: { type: Date },
-  entryFee: { type: Number, default: 0 },
-  prizes: { type: String, default: '' },
+  entryFee: { type: Number, default: 0, min: 0 },
+  prizes: { type: String, default: '', maxlength: 300 },
   bannerURL: { type: String, default: '' },
-  contactMail: { type: String, default: '' },
-  contactPhone: { type: String, default: '' },
+  contactMail: { type: String, default: '', maxlength: 120 },
+  contactPhone: { type: String, default: '', maxlength: 20 },
   registrationCloseAt: { type: Date },
 
   manifestInscripcion: {
     requiresDigitalDoc: { type: Boolean, default: false },
     requiresPhysicalDoc: { type: Boolean, default: false },
-    instructions: { type: String, default: '' }
+    instructions: { type: String, default: '', maxlength: 500 }
   },
 
   participantes: [ParticipantSnapshotSchema],

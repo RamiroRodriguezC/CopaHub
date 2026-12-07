@@ -134,6 +134,14 @@ export default function EditProfileCard({ user }) {
       setErrorMsg('El nombre y el apellido son requeridos.')
       return
     }
+    if (name.trim().length > 60 || lastName.trim().length > 60) {
+      setErrorMsg('El nombre y el apellido no pueden superar los 60 caracteres.')
+      return
+    }
+    if (phoneNumber.trim() && !/^\d{6,20}$/.test(phoneNumber.trim())) {
+      setErrorMsg('El teléfono debe contener solo números (entre 6 y 20 dígitos).')
+      return
+    }
 
     setSaving(true)
     setErrorMsg('')
@@ -319,6 +327,7 @@ export default function EditProfileCard({ user }) {
                 size="small"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                inputProps={{ maxLength: 60 }}
                 required
               />
               <TextField
@@ -327,6 +336,7 @@ export default function EditProfileCard({ user }) {
                 size="small"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
+                inputProps={{ maxLength: 60 }}
                 required
               />
             </Stack>
@@ -335,9 +345,10 @@ export default function EditProfileCard({ user }) {
               label="Teléfono de contacto (opcional)"
               fullWidth
               size="small"
-              placeholder="+54 9 11 1234-5678"
+              placeholder="Solo números (ej: 5491112345678)"
               value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
+              onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, ''))}
+              inputProps={{ maxLength: 20, inputMode: 'numeric' }}
             />
           </Stack>
         </Box>

@@ -8,18 +8,83 @@ import { requireDB } from '../config/db.js';
 import { AppError } from '../utils/AppError.js';
 import { ErrorType } from '../constants/errorTypes.js';
 import { TOURNAMENT_STATUS } from '../constants/enums.js';
+import { isValidEmail, isValidPhone } from '../utils/validation.js';
 
 const validate = (data, isUpdate = false) => {
   const errors = [];
 
   if (!isUpdate || data.title !== undefined) {
     if (!data.title || typeof data.title !== 'string') errors.push('title es requerido');
+    else {
+      const trimmedTitle = data.title.trim();
+      if (trimmedTitle.length < 3) errors.push('title debe tener al menos 3 caracteres');
+      else if (trimmedTitle.length > 100) errors.push('title no puede superar los 100 caracteres');
+    }
   }
   if (!isUpdate || data.organizerId !== undefined) {
     if (!data.organizerId) errors.push('organizerId es requerido');
   }
   if (!isUpdate || data.sportConfigId !== undefined) {
     if (!data.sportConfigId) errors.push('sportConfigId es requerido');
+  }
+  if (data.description !== undefined && typeof data.description === 'string' && data.description.length > 1000) {
+    errors.push('description no puede superar los 1000 caracteres');
+  }
+  if (data.location?.city !== undefined && typeof data.location.city === 'string' && data.location.city.length > 80) {
+    errors.push('location.city no puede superar los 80 caracteres');
+  }
+  if (data.location?.country !== undefined && typeof data.location.country === 'string' && data.location.country.length > 80) {
+    errors.push('location.country no puede superar los 80 caracteres');
+  }
+  if (data.prizes !== undefined && typeof data.prizes === 'string' && data.prizes.length > 300) {
+    errors.push('prizes no puede superar los 300 caracteres');
+  }
+  if (
+    data.manifestInscripcion?.instructions !== undefined &&
+    typeof data.manifestInscripcion.instructions === 'string' &&
+    data.manifestInscripcion.instructions.length > 500
+  ) {
+    errors.push('manifestInscripcion.instructions no puede superar los 500 caracteres');
+  }
+  if (data.entryFee !== undefined && data.entryFee !== null && data.entryFee !== '') {
+    const fee = Number(data.entryFee);
+    if (!Number.isFinite(fee) || fee < 0) errors.push('entryFee no puede ser negativo');
+  }
+  if (data.maxRegistrations !== undefined && data.maxRegistrations !== null && data.maxRegistrations !== '') {
+    const maxReg = Number(data.maxRegistrations);
+    if (!Number.isInteger(maxReg) || maxReg < 0) {
+      errors.push('maxRegistrations debe ser un número entero mayor o igual a 0');
+    } else if (maxReg === 1) {
+      errors.push('maxRegistrations debe ser 0 (sin límite) o al menos 2 participantes');
+    }
+  }
+  if (data.contactMail !== undefined && data.contactMail !== '') {
+    if (typeof data.contactMail !== 'string' || data.contactMail.length > 120 || !isValidEmail(data.contactMail.trim())) {
+      errors.push('contactMail no tiene un formato válido');
+    }
+  }
+  if (data.contactPhone !== undefined && data.contactPhone !== '') {
+    if (!isValidPhone(data.contactPhone)) {
+      errors.push('contactPhone debe contener solo números (entre 6 y 20 dígitos)');
+    }
+  }
+  if (data.startDate !== undefined && data.startDate !== null && data.startDate !== '' && isNaN(Date.parse(data.startDate))) {
+    errors.push('startDate no es una fecha válida');
+  }
+  if (data.endDate !== undefined && data.endDate !== null && data.endDate !== '' && isNaN(Date.parse(data.endDate))) {
+    errors.push('endDate no es una fecha válida');
+  }
+  if (data.registrationCloseAt !== undefined && data.registrationCloseAt !== null && data.registrationCloseAt !== '' && isNaN(Date.parse(data.registrationCloseAt))) {
+    errors.push('registrationCloseAt no es una fecha válida');
+  }
+  if (data.startDate && data.endDate && new Date(data.startDate) > new Date(data.endDate)) {
+    errors.push('startDate no puede ser posterior a endDate');
+  }
+  if (data.registrationCloseAt && data.startDate && new Date(data.registrationCloseAt) > new Date(data.startDate)) {
+    errors.push('registrationCloseAt no puede ser posterior a startDate');
+  }
+  if (data.registrationCloseAt && data.endDate && new Date(data.registrationCloseAt) > new Date(data.endDate)) {
+    errors.push('registrationCloseAt no puede ser posterior a endDate');
   }
 
   return errors;

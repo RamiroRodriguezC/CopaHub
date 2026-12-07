@@ -68,10 +68,52 @@ function CreateTournament() {
 
   const validate = () => {
     const errs = {}
-    if (!form.title.trim()) errs.title = 'El título es requerido'
+    const title = form.title.trim()
+    if (!title) errs.title = 'El título es requerido'
+    else if (title.length < 3) errs.title = 'El título debe tener al menos 3 caracteres'
+    else if (title.length > 100) errs.title = 'El título no puede superar los 100 caracteres'
+
+    if (form.description.trim().length > 1000) errs.description = 'La descripción no puede superar los 1000 caracteres'
+    if (form.city.trim().length > 80) errs.city = 'La ciudad no puede superar los 80 caracteres'
+    if (form.country.trim().length > 80) errs.country = 'El país no puede superar los 80 caracteres'
+    if (form.prizes.trim().length > 300) errs.prizes = 'Los premios no pueden superar los 300 caracteres'
+    if (form.manifestInstructions.trim().length > 500) errs.manifestInstructions = 'Las instrucciones no pueden superar los 500 caracteres'
+
     if (!form.sportConfigId) errs.sportConfigId = 'Seleccioná un deporte'
-    if (form.startDate && form.endDate && new Date(form.startDate) > new Date(form.endDate))
-      errs.endDate = 'La fecha de fin debe ser posterior al inicio'
+
+    if (form.startDate && form.endDate && new Date(form.startDate) > new Date(form.endDate)) {
+      errs.endDate = 'La fecha de fin debe ser posterior o igual al inicio'
+    }
+    if (form.registrationCloseAt && form.startDate && new Date(form.registrationCloseAt) > new Date(form.startDate)) {
+      errs.registrationCloseAt = 'El cierre de inscripción no puede ser posterior al inicio'
+    } else if (form.registrationCloseAt && form.endDate && new Date(form.registrationCloseAt) > new Date(form.endDate)) {
+      errs.registrationCloseAt = 'El cierre de inscripción no puede ser posterior al fin del torneo'
+    }
+
+    if (form.maxRegistrations !== '') {
+      const maxReg = Number(form.maxRegistrations)
+      if (!Number.isInteger(maxReg) || maxReg < 0) {
+        errs.maxRegistrations = 'El cupo debe ser un número entero mayor o igual a 0'
+      } else if (maxReg === 1) {
+        errs.maxRegistrations = 'El cupo debe ser 0 (sin límite) o al menos 2 participantes'
+      }
+    }
+
+    if (form.entryFee !== '') {
+      const fee = Number(form.entryFee)
+      if (!Number.isFinite(fee) || fee < 0) {
+        errs.entryFee = 'El costo de inscripción no puede ser negativo'
+      }
+    }
+
+    if (form.contactMail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.contactMail.trim())) {
+      errs.contactMail = 'Ingresá un email válido'
+    }
+
+    if (form.contactPhone.trim() && !/^\d{6,20}$/.test(form.contactPhone.trim())) {
+      errs.contactPhone = 'El teléfono debe contener solo números (entre 6 y 20 dígitos)'
+    }
+
     setFieldErrors(errs)
     return Object.keys(errs).length === 0
   }
@@ -148,7 +190,8 @@ function CreateTournament() {
                 value={form.title}
                 onChange={handleChange('title')}
                 error={!!fieldErrors.title}
-                helperText={fieldErrors.title}
+                helperText={fieldErrors.title || `${form.title.length} / 100 caracteres`}
+                inputProps={{ maxLength: 100 }}
                 placeholder="Nombre del torneo"
                 fullWidth
                 variant="outlined"
@@ -160,6 +203,9 @@ function CreateTournament() {
               <TextField
                 value={form.description}
                 onChange={handleChange('description')}
+                error={!!fieldErrors.description}
+                helperText={fieldErrors.description || `${form.description.length} / 1000 caracteres`}
+                inputProps={{ maxLength: 1000 }}
                 placeholder="Descripción del torneo"
                 fullWidth
                 multiline
@@ -209,6 +255,9 @@ function CreateTournament() {
                   <TextField
                     value={form.city}
                     onChange={handleChange('city')}
+                    error={!!fieldErrors.city}
+                    helperText={fieldErrors.city}
+                    inputProps={{ maxLength: 80 }}
                     placeholder="Ciudad"
                     fullWidth
                     variant="outlined"
@@ -221,6 +270,9 @@ function CreateTournament() {
                   <TextField
                     value={form.country}
                     onChange={handleChange('country')}
+                    error={!!fieldErrors.country}
+                    helperText={fieldErrors.country}
+                    inputProps={{ maxLength: 80 }}
                     placeholder="País"
                     fullWidth
                     variant="outlined"
@@ -273,6 +325,8 @@ function CreateTournament() {
                     fullWidth
                     variant="outlined"
                     InputLabelProps={{ shrink: true }}
+                    error={!!fieldErrors.registrationCloseAt}
+                    helperText={fieldErrors.registrationCloseAt}
                   />
                 </FormControl>
               </Grid>
@@ -283,7 +337,10 @@ function CreateTournament() {
                     value={form.maxRegistrations}
                     onChange={handleChange('maxRegistrations')}
                     type="number"
-                    placeholder="0 = sin límite"
+                    inputProps={{ min: 0, step: 1 }}
+                    error={!!fieldErrors.maxRegistrations}
+                    helperText={fieldErrors.maxRegistrations}
+                    placeholder="0 = sin límite (mín. 2)"
                     fullWidth
                     variant="outlined"
                   />
@@ -302,6 +359,9 @@ function CreateTournament() {
                     onChange={handleChange('contactMail')}
                     placeholder="email@ejemplo.com"
                     type="email"
+                    inputProps={{ maxLength: 120 }}
+                    error={!!fieldErrors.contactMail}
+                    helperText={fieldErrors.contactMail}
                     fullWidth
                     variant="outlined"
                   />
@@ -312,8 +372,15 @@ function CreateTournament() {
                   <FormLabel>Teléfono</FormLabel>
                   <TextField
                     value={form.contactPhone}
-                    onChange={handleChange('contactPhone')}
-                    placeholder="Teléfono"
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, '')
+                      setForm((prev) => ({ ...prev, contactPhone: digits }))
+                      setFieldErrors((prev) => ({ ...prev, contactPhone: false }))
+                    }}
+                    inputProps={{ maxLength: 20, inputMode: 'numeric' }}
+                    error={!!fieldErrors.contactPhone}
+                    helperText={fieldErrors.contactPhone}
+                    placeholder="Solo números (ej: 5491112345678)"
                     fullWidth
                     variant="outlined"
                   />
@@ -342,6 +409,9 @@ function CreateTournament() {
                   <TextField
                     value={form.manifestInstructions}
                     onChange={handleChange('manifestInstructions')}
+                    error={!!fieldErrors.manifestInstructions}
+                    helperText={fieldErrors.manifestInstructions || `${form.manifestInstructions.length} / 500 caracteres`}
+                    inputProps={{ maxLength: 500 }}
                     placeholder="Ej: completar ficha médica, llevar DNI, etc."
                     fullWidth
                     multiline
@@ -362,6 +432,9 @@ function CreateTournament() {
                     value={form.entryFee}
                     onChange={handleChange('entryFee')}
                     type="number"
+                    inputProps={{ min: 0, step: 'any' }}
+                    error={!!fieldErrors.entryFee}
+                    helperText={fieldErrors.entryFee}
                     placeholder="0 = gratuito"
                     fullWidth
                     variant="outlined"
@@ -374,6 +447,9 @@ function CreateTournament() {
                   <TextField
                     value={form.prizes}
                     onChange={handleChange('prizes')}
+                    error={!!fieldErrors.prizes}
+                    helperText={fieldErrors.prizes}
+                    inputProps={{ maxLength: 300 }}
                     placeholder="Descripción de premios"
                     fullWidth
                     variant="outlined"

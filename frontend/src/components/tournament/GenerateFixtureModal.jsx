@@ -127,9 +127,9 @@ export default function GenerateFixtureModal({
     const startMinutes = (sh || 0) * 60 + (sm || 0)
     const endMinutes = (eh || 0) * 60 + (em || 0)
 
-    const duration = Number(slotDurationMinutes) || 1
+    const duration = Number(slotDurationMinutes)
     const windowMinutes = Math.max(0, endMinutes - startMinutes)
-    const slotsPerDay = duration > 0 ? Math.floor(windowMinutes / duration) : 0
+    const slotsPerDay = duration >= 15 ? Math.floor(windowMinutes / duration) : 0
     const fieldsCount = selectedFieldIds.length
     const dailyCapacity = slotsPerDay * fieldsCount
 
@@ -161,6 +161,16 @@ export default function GenerateFixtureModal({
     }
     if (!selectedFieldIds.length) {
       setValidationError(`Seleccioná al menos una ${locationLabel.toLowerCase().slice(0, -1) || 'cancha'} para disputar los partidos.`)
+      return
+    }
+    const durationNum = Number(slotDurationMinutes)
+    if (!Number.isFinite(durationNum) || durationNum < 15 || durationNum > 1440) {
+      setValidationError('La duración del turno debe ser entre 15 y 1440 minutos.')
+      return
+    }
+    const restDaysNum = Number(restDaysBetweenRounds)
+    if (!Number.isInteger(restDaysNum) || restDaysNum < 0 || restDaysNum > 365) {
+      setValidationError('Los días de descanso entre jornadas deben ser 0 o un número entero positivo (máx. 365).')
       return
     }
     if (!metrics?.isTimeWindowValid) {
@@ -357,8 +367,8 @@ export default function GenerateFixtureModal({
                   size="small"
                   value={slotDurationMinutes}
                   onChange={(e) => setSlotDurationMinutes(e.target.value)}
-                  inputProps={{ min: 15, step: 15 }}
-                  helperText="Incluye tiempo de partido y margen"
+                  inputProps={{ min: 15, max: 1440, step: 15 }}
+                  helperText="Incluye tiempo de partido y margen (mín. 15 min)"
                   sx={{
                     bgcolor: '#1c1c1c',
                     '& .MuiOutlinedInput-notchedOutline': { borderColor: 'grey.800' },

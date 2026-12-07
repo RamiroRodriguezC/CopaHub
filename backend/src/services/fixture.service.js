@@ -263,14 +263,26 @@ export const generateFixture = async (tournamentId, options = {}) => {
     throw new AppError(ErrorType.VALIDATION_ERROR, `rounds debe ser 'single' o 'double'`);
   }
 
+  const rawSlotDuration = options.slotDurationMinutes !== undefined
+    ? Number(options.slotDurationMinutes)
+    : (tournament.scheduleConfig?.slotDurationMinutes ?? 90);
+  const rawRestDays = options.restDaysBetweenRounds !== undefined
+    ? Number(options.restDaysBetweenRounds)
+    : (tournament.scheduleConfig?.restDaysBetweenRounds ?? 6);
+
+  if (!Number.isFinite(rawSlotDuration) || rawSlotDuration < 15 || rawSlotDuration > 1440) {
+    throw new AppError(ErrorType.VALIDATION_ERROR, 'slotDurationMinutes debe ser un número entre 15 y 1440 minutos.');
+  }
+  if (!Number.isInteger(rawRestDays) || rawRestDays < 0 || rawRestDays > 365) {
+    throw new AppError(ErrorType.VALIDATION_ERROR, 'restDaysBetweenRounds debe ser 0 o un número entero positivo (máximo 365).');
+  }
+
   const scheduleConfig = {
     matchDays: options.matchDays || tournament.scheduleConfig?.matchDays || [6, 0],
     startTime: options.startTime || tournament.scheduleConfig?.startTime || '14:00',
     endTime: options.endTime || tournament.scheduleConfig?.endTime || '21:00',
-    slotDurationMinutes: Number(options.slotDurationMinutes || tournament.scheduleConfig?.slotDurationMinutes || 90),
-    restDaysBetweenRounds: options.restDaysBetweenRounds !== undefined
-      ? Number(options.restDaysBetweenRounds)
-      : (tournament.scheduleConfig?.restDaysBetweenRounds ?? 6),
+    slotDurationMinutes: rawSlotDuration,
+    restDaysBetweenRounds: rawRestDays,
     startDate: options.startDate || tournament.startDate || new Date(),
   };
 
