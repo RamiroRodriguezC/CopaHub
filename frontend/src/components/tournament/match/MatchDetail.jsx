@@ -31,7 +31,8 @@ function MatchDetail({ match, tournament, user }) {
   const isModerator = (tournament?.moderators || []).some(
     (m) => String(m.userId?._id || m.userId) === String(user?._id)
   )
-  const canEditSheet = isOrganizer || isModerator
+  const isTournamentFinished = tournament?.status === 'FINALIZADO'
+  const canEditSheet = (isOrganizer || isModerator) && !isTournamentFinished
 
   const home = match.competitors?.[0]
   const away = match.competitors?.[1]
@@ -278,6 +279,7 @@ function MatchDetail({ match, tournament, user }) {
         open={sheetOpen}
         match={match}
         sportConfig={sport}
+        readOnly={isTournamentFinished}
         onClose={() => setSheetOpen(false)}
       />
     </Box>

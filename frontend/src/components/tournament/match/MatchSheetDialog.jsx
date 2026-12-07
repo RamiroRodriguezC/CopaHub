@@ -19,7 +19,7 @@ import {
 
 const getCompetitorId = (c) => c?.participantId ?? c?.teamId
 
-function MatchSheetDialog({ open, match, sportConfig, onClose }) {
+function MatchSheetDialog({ open, match, sportConfig, readOnly = false, onClose }) {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [keyEvents, setKeyEvents] = useState([])
@@ -163,11 +163,12 @@ function MatchSheetDialog({ open, match, sportConfig, onClose }) {
   }
 
   const handleDeleteEvent = (index) => {
+    if (readOnly) return
     setKeyEvents((prev) => prev.filter((_, i) => i !== index))
   }
 
   const handleSave = async () => {
-    if (!match) return
+    if (!match || readOnly) return
     setError('')
     setSaving(true)
     try {
@@ -261,13 +262,18 @@ function MatchSheetDialog({ open, match, sportConfig, onClose }) {
           </Alert>
         ) : (
           <Stack spacing={2}>
+            {readOnly && (
+              <Alert severity="info">
+                El torneo está finalizado. La planilla se encuentra en modo solo lectura.
+              </Alert>
+            )}
             {/* Formulario para agregar evento */}
             <Box>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: '#00e676' }}>
                 Agregar Evento al Partido
               </Typography>
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center" sx={{ mb: 2 }}>
-                <FormControl size="small" sx={{ width: { xs: '100%', sm: 'auto' }, flex: { sm: 1.2 }, minWidth: { sm: 140 } }}>
+                <FormControl size="small" sx={{ width: { xs: '100%', sm: 'auto' }, flex: { sm: 1.2 }, minWidth: { sm: 140 } }} disabled={readOnly}>
                   <InputLabel>Evento</InputLabel>
                   <Select
                     value={selectedEventType}
@@ -282,7 +288,7 @@ function MatchSheetDialog({ open, match, sportConfig, onClose }) {
                   </Select>
                 </FormControl>
 
-                <FormControl size="small" sx={{ width: { xs: '100%', sm: 'auto' }, flex: { sm: 1.4 }, minWidth: { sm: 150 } }}>
+                <FormControl size="small" sx={{ width: { xs: '100%', sm: 'auto' }, flex: { sm: 1.4 }, minWidth: { sm: 150 } }} disabled={readOnly}>
                   <InputLabel>Participante / Equipo</InputLabel>
                   <Select
                     value={selectedCompetitorId}
@@ -305,7 +311,7 @@ function MatchSheetDialog({ open, match, sportConfig, onClose }) {
                 </FormControl>
 
                 {/* Selector de Jugador / Miembro del Lineup */}
-                <FormControl size="small" sx={{ width: { xs: '100%', sm: 'auto' }, flex: { sm: 1.6 }, minWidth: { sm: 160 } }} disabled={!selectedCompetitorId}>
+                <FormControl size="small" sx={{ width: { xs: '100%', sm: 'auto' }, flex: { sm: 1.6 }, minWidth: { sm: 160 } }} disabled={readOnly || !selectedCompetitorId}>
                   <InputLabel>Jugador</InputLabel>
                   <Select
                     value={selectedPlayerId}
@@ -330,6 +336,7 @@ function MatchSheetDialog({ open, match, sportConfig, onClose }) {
                   size="small"
                   label="Minuto"
                   type="number"
+                  disabled={readOnly}
                   slotProps={{
                     htmlInput: { min: 0, max: 999, step: 1 },
                   }}
@@ -353,7 +360,7 @@ function MatchSheetDialog({ open, match, sportConfig, onClose }) {
                   color="primary"
                   size="medium"
                   onClick={handleAddDetailedEvent}
-                  disabled={!selectedEventType}
+                  disabled={readOnly || !selectedEventType}
                   startIcon={<AddIcon />}
                   sx={{
                     width: { xs: '100%', sm: 'auto' },
@@ -421,11 +428,13 @@ function MatchSheetDialog({ open, match, sportConfig, onClose }) {
                           }
                           secondary={`Equipo / Participante: ${getCompetitorLabel(ev.competitorId)}`}
                         />
-                        <ListItemSecondaryAction>
-                          <IconButton edge="end" size="small" onClick={() => handleDeleteEvent(index)} sx={{ color: 'error.main' }}>
-                            <DeleteIcon fontSize="small" />
-                          </IconButton>
-                        </ListItemSecondaryAction>
+                        {!readOnly && (
+                          <ListItemSecondaryAction>
+                            <IconButton edge="end" size="small" onClick={() => handleDeleteEvent(index)} sx={{ color: 'error.main' }}>
+                              <DeleteIcon fontSize="small" />
+                            </IconButton>
+                          </ListItemSecondaryAction>
+                        )}
                       </ListItem>
                     )
                   })}
@@ -479,7 +488,7 @@ function MatchSheetDialog({ open, match, sportConfig, onClose }) {
               color="primary"
               startIcon={saving ? <CircularProgress size={16} color="inherit" /> : null}
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving || readOnly}
               sx={{
                 flex: { xs: 1.5, sm: 'none' },
                 fontWeight: 700,

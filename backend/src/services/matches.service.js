@@ -89,11 +89,22 @@ export const update = async (id, data) => {
   const errors = validate(data, true);
   if (errors.length) throw new AppError(ErrorType.VALIDATION_ERROR, errors.join('; '));
 
+  const current = await Match.findById(id).select('tournamentId round');
+  if (!current) throw new AppError(ErrorType.MATCH_NOT_FOUND);
+
+  const Tournament = (await import('../models/TournamentsModel.js')).default;
+  if (current.tournamentId) {
+    const associatedTournament = await Tournament.findById(current.tournamentId).select('status');
+    if (associatedTournament?.status === 'FINALIZADO') {
+      throw new AppError(
+        ErrorType.VALIDATION_ERROR,
+        'No se pueden modificar resultados de un partido perteneciente a un torneo finalizado.'
+      );
+    }
+  }
+
   // Si se actualiza round o torneo, validar pertenencia al torneo solo si hubo cambio real
   if (data.round !== undefined || data.tournamentId !== undefined) {
-    const current = await Match.findById(id).select('tournamentId round');
-    if (!current) throw new AppError(ErrorType.MATCH_NOT_FOUND);
-
     const isRoundChanging = data.round?.roundId && String(data.round.roundId) !== String(current.round?.roundId);
     const isTournamentChanging = data.tournamentId && String(data.tournamentId) !== String(current.tournamentId);
 
@@ -101,7 +112,6 @@ export const update = async (id, data) => {
       const tournamentId = data.tournamentId || current.tournamentId;
       let roundId = data.round?.roundId || current.round?.roundId;
       if (roundId) {
-        const Tournament = (await import('../models/TournamentsModel.js')).default;
         let tournament = await Tournament.findOne({ _id: tournamentId, 'rounds._id': roundId }).select('rounds');
         if (!tournament && (data.round?.number || current.round?.number)) {
           const targetRoundNumber = data.round?.number || current.round?.number;
