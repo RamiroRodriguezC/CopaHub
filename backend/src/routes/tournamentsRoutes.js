@@ -6,7 +6,7 @@ import {
   getApplications, generateFixture,
   getTournamentFields, postTournamentField, putTournamentField, deleteTournamentField,
   getModerators, postModerator, deleteModerator,
-} from '../controllers/tournaments.controller.js';
+} from '../controllers/tournamentsController.js';
 import { authenticateToken, isOrganizador, isOrganizadorOrModerador } from '../middlewares/authMiddleware.js';
 
 const router = Router();

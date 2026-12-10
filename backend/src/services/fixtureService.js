@@ -5,6 +5,11 @@ import Field from '../models/FieldModel.js';
 import { requireDB } from '../config/db.js';
 import { AppError } from '../utils/AppError.js';
 import { ErrorType } from '../constants/errorTypes.js';
+import { roundRobinPairer } from './formats/ROUND_ROBIN.js';
+
+const FORMAT_PAIRERS = {
+  ROUND_ROBIN: roundRobinPairer,
+};
 
 const parseTime = (timeStr) => {
   if (typeof timeStr !== 'string') return null;
@@ -33,67 +38,6 @@ const getNextMatchDay = (date, allowedDays) => {
 };
 
 /**
- * Emparejamiento round robin (método del círculo / circle method).
- * Recibe el arreglo de participantes del torneo y devuelve las fechas (jornadas)
- * con sus partidos, sin persistir nada.
- *
- * - N par   → N-1 fechas, N/2 partidos por fecha.
- * - N impar → N fechas, (N-1)/2 partidos por fecha y un participante descansa (bye).
- * - doubleRound → replica la ida invirtiendo local/visitante (ida y vuelta).
- *
- * @param {Array} participants Participantes del torneo (equipos o individuales): objetos con teamId / displayNameSnapshot / logoURL
- * @param {Object} options
- * @param {boolean} [options.doubleRound=false]
- * @returns {Array<{roundNumber:number, roundName:string, type:string, status:string, matches:Array<{home:object|null, away:object|null}>}>}
- */
-// el = {} hace quesi no se pasa opcion, se toma como default un objeto vacío, y luego se desestructura doubleRound con default false
-export const RoundRobinPairing = (participants, { doubleRound = false } = {}) => {
-  const list = [...participants];
-
-  if (list.length < 2) return [];
-
-  // Con cantidad impar de participantes se agrega un "bye" (null) para trabajar con lista par.
-  if (list.length % 2 !== 0) list.push(null);
-
-  const total = list.length;
-  const rounds = [];
-
-  for (let r = 0; r < total - 1; r++) {
-    const matches = [];
-    for (let i = 0; i < total / 2; i++) {
-      const home = list[i];
-      const away = list[total - 1 - i];
-      // Un partido contra el bye no existe: el participante descansa esa fecha.
-      if (home && away) matches.push({ home, away });
-    }
-    rounds.push(matches);
-    // Rotación del círculo: se fija el primero y el último pasa a la segunda posición.
-    list.splice(1, 0, list.pop());
-  }
-
-  const fixture = rounds.map((matches, index) => ({
-    roundNumber: index + 1,
-    roundName: `Jornada ${index + 1}`,
-    type: 'ROUND_ROBIN',
-    status: 'SCHEDULED',
-    matches,
-  }));
-
-  // Vuelta (ida y vuelta): se replica la ida invirtiendo local/visitante y se anexa con numeración continua.
-  if (doubleRound) {
-    const returnLeg = fixture.map((round) => ({
-      ...round,
-      roundNumber: round.roundNumber + fixture.length,
-      roundName: `Jornada ${round.roundNumber + fixture.length}`,
-      matches: round.matches.map((m) => ({ home: m.away, away: m.home })),
-    }));
-    fixture.push(...returnLeg);
-  }
-
-  return fixture;
-};
-
-/**
  * Asigna a cada partido del fixture una cancha y un horario respetando:
  * - Días permitidos de la semana (matchDays: array de números 0=Dom, 1=Lun, ..., 6=Sáb)
  * - Franja horaria diaria (startTime a endTime) y duración de turno (slotDurationMinutes)
@@ -101,7 +45,7 @@ export const RoundRobinPairing = (participants, { doubleRound = false } = {}) =>
  * - Días mínimos de descanso entre fechas (restDaysBetweenRounds)
  * - Desborde: si una jornada excede la capacidad de un día, continúa en el siguiente día permitido
  *
- * @param {Array} fixture Salida de RoundRobinPairing
+ * @param {Array} fixture Salida de la estrategia de emparejamiento (formats/*)
  * @param {Object} options
  * @param {Array} options.fields Canchas activas ({ _id, name })
  * @param {Date|string} [options.startDate] Fecha de la primera jornada (default: hoy)
@@ -164,9 +108,14 @@ export const assignScheduleToFixture = (fixture, {
     });
   }
 
-  const startBase = startDate ? new Date(startDate) : new Date();
-  if (isNaN(startBase.getTime())) {
-    throw new AppError(ErrorType.VALIDATION_ERROR, 'La fecha de inicio indicada no es válida.');
+  let startBase;
+  if (startDate) {
+    startBase = new Date(startDate);
+    if (isNaN(startBase.getTime())) {
+      throw new AppError(ErrorType.VALIDATION_ERROR, 'La fecha de inicio indicada no es válida.');
+    }
+  } else {
+    startBase = new Date();
   }
   startBase.setHours(0, 0, 0, 0);
 
@@ -221,7 +170,38 @@ export const assignScheduleToFixture = (fixture, {
 };
 
 /**
- * Genera y persiste el fixture de un torneo (formato round robin).
+ * Arma los subdocumentos de cada jornada para guardarlos embebidos en Tournament.rounds[].
+ * Toma el fixture en memoria, los IDs pre-generados de ronda y los partidos ya insertados
+ * en MongoDB (createdMatches) para vincular cada jornada con los _id reales de sus partidos.
+ */
+function buildRoundDocs(fixture, roundIds, createdMatches) {
+  const roundDocs = [];
+  let matchCursor = 0;
+
+  fixture.forEach((round, roundIndex) => {
+    // Toma la porción de partidos recién creados que corresponde a esta jornada y extrae solo sus _id.
+    const matchIds = createdMatches
+      .slice(matchCursor, matchCursor + round.matches.length)
+      .map((m) => m._id);
+    matchCursor += round.matches.length;
+
+    roundDocs.push({
+      _id: roundIds[roundIndex],
+      roundName: round.roundName,
+      roundNumber: round.roundNumber,
+      startDate: round.startDate,
+      endDate: round.endDate,
+      type: round.type || 'ROUND_ROBIN',
+      status: round.status || 'SCHEDULED',
+      matches: matchIds,
+    });
+  });
+
+  return roundDocs;
+}
+
+/**
+ * Genera y persiste el fixture de un torneo.
  * Crea las rondas en Tournament.rounds[] y los partidos en la colección Match.
  *
  * @param {string} tournamentId
@@ -242,8 +222,10 @@ export const generateFixture = async (tournamentId, options = {}) => {
   const tournament = await Tournament.findOne({ _id: tournamentId, isDeleted: false });
   if (!tournament) throw new AppError(ErrorType.TOURNAMENT_NOT_FOUND);
 
-  if (tournament.rules?.format !== 'ROUND_ROBIN') {
-    throw new AppError(ErrorType.VALIDATION_ERROR, 'Formato no soportado: solo ROUND_ROBIN por ahora.');
+  const format = tournament.rules?.format;
+  const pairer = FORMAT_PAIRERS[format];
+  if (!pairer) {
+    throw new AppError(ErrorType.VALIDATION_ERROR, `Formato no soportado: ${format || 'sin formato'}.`);
   }
 
   const alreadyHasRounds = tournament.rounds && tournament.rounds.length > 0;
@@ -286,8 +268,8 @@ export const generateFixture = async (tournamentId, options = {}) => {
     startDate: options.startDate || tournament.startDate || new Date(),
   };
 
-  // 1) Emparejamientos puros (sin persistir).
-  const fixture = RoundRobinPairing(participants, { doubleRound: rounds === 'double' });
+  // 1) Emparejamientos puros (sin persistir) según la estrategia del formato.
+  const fixture = pairer(participants, { rounds });
 
   // 2) Canchas: filtrar por fieldIds si se pasaron, o todas las del torneo
   let fieldsQuery = { tournamentId, isDeleted: false };
@@ -313,7 +295,10 @@ export const generateFixture = async (tournamentId, options = {}) => {
   //    Match.round.roundId debe apuntar al _id del subdocumento ronda del torneo.
   const roundIds = fixture.map(() => new mongoose.Types.ObjectId());
 
-  // 4) Crear los partidos en lote.
+  // 4) Preparar los partidos en lote (en memoria):
+  //    En vez de guardar partido por partido en MongoDB, se juntan todos los
+  //    documentos en el arreglo `matchDocs` para insertarlos juntos en el Paso 5
+  //    con `Match.insertMany(matchDocs)` en una sola operación a la base de datos.
   const matchDocs = [];
   fixture.forEach((round, roundIndex) => {
     round.matches.forEach((match) => {
@@ -372,26 +357,15 @@ export const generateFixture = async (tournamentId, options = {}) => {
   };
 
   try {
+    // Camino normal (con Replica Set, ej. MongoDB Atlas): ejecuta todo dentro de una transacción "todo o nada".
     await session.withTransaction(async () => {
+      // 5.1) Guarda todos los partidos en la colección Match y devuelve los documentos ya con sus _id de MongoDB.
       createdMatches = await Match.insertMany(matchDocs, { session });
 
-      const roundDocs = [];
-      let matchCursor = 0;
-      fixture.forEach((round, roundIndex) => {
-        const matchIds = createdMatches.slice(matchCursor, matchCursor + round.matches.length).map((m) => m._id);
-        matchCursor += round.matches.length;
-        roundDocs.push({
-          _id: roundIds[roundIndex],
-          roundName: round.roundName,
-          roundNumber: round.roundNumber,
-          startDate: round.startDate,
-          endDate: round.endDate,
-          type: 'ROUND_ROBIN',
-          status: 'SCHEDULED',
-          matches: matchIds,
-        });
-      });
+      // 5.2) Arma las jornadas embebidas del torneo vinculando los _id de los partidos recién creados.
+      const roundDocs = buildRoundDocs(fixture, roundIds, createdMatches);
 
+      // 5.3) Guarda las jornadas embebidas y la configuración de agenda dentro del documento Tournament.
       savedTournament = await Tournament.findByIdAndUpdate(
         tournamentId,
         {
@@ -408,26 +382,12 @@ export const generateFixture = async (tournamentId, options = {}) => {
       }
     });
   } catch (error) {
-    // Si la base de datos es standalone sin ReplicaSet (común en entornos dev locales),
-    // el driver lanza un error indicando que las transacciones requieren Replica Set.
+    // Plan B para desarrollo local sin Replica Set (MongoDB standalone):
+    // Las transacciones requieren Replica Set; si falla por eso, guarda sin transacción
+    // y hace rollback manual borrando los partidos si falla la actualización del torneo.
     if (error.message && error.message.includes('replica set')) {
       createdMatches = await Match.insertMany(matchDocs);
-      const roundDocs = [];
-      let matchCursor = 0;
-      fixture.forEach((round, roundIndex) => {
-        const matchIds = createdMatches.slice(matchCursor, matchCursor + round.matches.length).map((m) => m._id);
-        matchCursor += round.matches.length;
-        roundDocs.push({
-          _id: roundIds[roundIndex],
-          roundName: round.roundName,
-          roundNumber: round.roundNumber,
-          startDate: round.startDate,
-          endDate: round.endDate,
-          type: 'ROUND_ROBIN',
-          status: 'SCHEDULED',
-          matches: matchIds,
-        });
-      });
+      const roundDocs = buildRoundDocs(fixture, roundIds, createdMatches);
 
       try {
         savedTournament = await Tournament.findByIdAndUpdate(
@@ -441,6 +401,7 @@ export const generateFixture = async (tournamentId, options = {}) => {
           { new: true, runValidators: true }
         );
       } catch (innerErr) {
+        // Rollback manual: borra los partidos creados para no dejar datos huérfanos.
         await Match.deleteMany({ _id: { $in: createdMatches.map((m) => m._id) } });
         throw innerErr;
       }
@@ -453,6 +414,7 @@ export const generateFixture = async (tournamentId, options = {}) => {
       throw error;
     }
   } finally {
+    // Cierra siempre la sesión de Mongoose, haya salido bien o con error.
     await session.endSession();
   }
 

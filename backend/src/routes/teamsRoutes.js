@@ -10,7 +10,7 @@ import {
   getInviteCode,
   regenerateInviteCode,
   removeMember,
-} from '../controllers/teams.controller.js';
+} from '../controllers/teamsController.js';
 import { authenticateToken } from '../middlewares/authMiddleware.js';
 
 const router = Router();

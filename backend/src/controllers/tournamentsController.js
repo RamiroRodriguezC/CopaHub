@@ -1,6 +1,6 @@
 import handle from '../utils/handle.js';
-import * as tournamentsService from '../services/tournaments.service.js';
-import * as fixtureService from '../services/fixture.service.js';
+import * as tournamentsService from '../services/tournamentsService.js';
+import * as fixtureService from '../services/fixtureService.js';
 import { AppError } from '../utils/AppError.js';
 import { ErrorType } from '../constants/errorTypes.js';
 

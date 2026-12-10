@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getAll, getById, create, update, getUserTournaments, getUserTeams, login } from '../controllers/users.controller.js';
+import { getAll, getById, create, update, getUserTournaments, getUserTeams, login } from '../controllers/usersController.js';
 import { authenticateToken, isAdmin, isSelf } from '../middlewares/authMiddleware.js';
 
 const router = Router();

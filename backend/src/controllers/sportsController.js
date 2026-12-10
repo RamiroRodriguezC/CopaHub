@@ -1,5 +1,5 @@
 import handle from '../utils/handle.js';
-import * as sportsService from '../services/sports.service.js';
+import * as sportsService from '../services/sportsService.js';
 import { AppError } from '../utils/AppError.js';
 import { ErrorType } from '../constants/errorTypes.js';
 

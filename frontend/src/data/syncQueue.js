@@ -1,4 +1,4 @@
-import { db } from '../lib/db.js'
+import { db } from '../lib/localDb.js'
 
 // Agrega una operación a la cola de sincronización
 // Se llama cuando estamos offline y queremos guardar un cambio para enviarlo después

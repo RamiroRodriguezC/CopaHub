@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../lib/db.js'
+import { db } from '../lib/localDb.js'
 
 export function useMatch(id) {
   return useLiveQuery(() => (id ? db.matches.get(id) : null), [id], null)

@@ -1,5 +1,5 @@
 import handle from '../utils/handle.js';
-import * as matchesService from '../services/matches.service.js';
+import * as matchesService from '../services/matchesService.js';
 import { AppError } from '../utils/AppError.js';
 import { ErrorType } from '../constants/errorTypes.js';
 

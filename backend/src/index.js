@@ -15,13 +15,13 @@ import SportsConfig from './models/SportsConfigModel.js';
 import Application from './models/ApplicationsModel.js';
 import Field from './models/FieldModel.js'
 
-import sportsRoutes from './routes/sports.routes.js';
-import usersRoutes from './routes/users.routes.js';
-import teamsRoutes from './routes/teams.routes.js';
-import tournamentsRoutes from './routes/tournaments.routes.js';
-import applicationsRoutes from './routes/applications.routes.js';
-import fieldsRoutes from './routes/fields.routes.js';
-import matchesRoutes from './routes/matches.routes.js';
+import sportsRoutes from './routes/sportsRoutes.js';
+import usersRoutes from './routes/usersRoutes.js';
+import teamsRoutes from './routes/teamsRoutes.js';
+import tournamentsRoutes from './routes/tournamentsRoutes.js';
+import applicationsRoutes from './routes/applicationsRoutes.js';
+import fieldsRoutes from './routes/fieldsRoutes.js';
+import matchesRoutes from './routes/matchesRoutes.js';
 
 import { AppError } from './utils/AppError.js';
 import { ErrorType } from './constants/errorTypes.js';

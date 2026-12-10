@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../lib/db.js'
+import { db } from '../lib/localDb.js'
 
 export function useFields() {
   return useLiveQuery(() => db.fields.filter((f) => !f.isDeleted).toArray(), [], [])

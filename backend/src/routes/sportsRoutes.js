@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getAll, getByName } from '../controllers/sports.controller.js';
+import { getAll, getByName } from '../controllers/sportsController.js';
 
 const router = Router();
 

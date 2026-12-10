@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getAll, getById, create, update } from '../controllers/applications.controller.js';
+import { getAll, getById, create, update } from '../controllers/applicationsController.js';
 import { authenticateToken } from '../middlewares/authMiddleware.js';
 
 const router = Router();

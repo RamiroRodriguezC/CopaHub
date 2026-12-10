@@ -40,7 +40,7 @@ import { useTeam } from '../hooks/useTeams'
 import { useSport } from '../hooks/useSportsConfig'
 import { useAuth } from '../hooks/useAuth'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../lib/db'
+import { db } from '../lib/localDb'
 import ErrorDisplay from '../components/ErrorDisplay'
 import {
   fetchTeamInviteCode,

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '../lib/db.js'
+import { db } from '../lib/localDb.js'
 
 export function useTournaments() {
   return useLiveQuery(() => db.tournaments.filter(t => !t.isDeleted).toArray(), [], [])

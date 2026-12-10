@@ -12,7 +12,7 @@ import PersonIcon from '@mui/icons-material/Person'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import UserAvatar from '../../shared/UserAvatar'
 import { updateMatchSheet } from '../../../data/matches.js'
-import { db } from '../../../lib/db.js'
+import { db } from '../../../lib/localDb.js'
 import {
   MATCH_STATUS_LABEL, STATUS_STYLE,
 } from './matchUtils'

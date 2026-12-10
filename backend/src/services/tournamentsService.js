@@ -3,7 +3,7 @@ import Application from '../models/ApplicationsModel.js';
 import Match from '../models/MatchesModel.js';
 import Field from '../models/FieldModel.js';
 import User from '../models/UsersModel.js';
-import * as fieldsService from './fields.service.js';
+import * as fieldsService from './fieldsService.js';
 import { requireDB } from '../config/db.js';
 import { AppError } from '../utils/AppError.js';
 import { ErrorType } from '../constants/errorTypes.js';

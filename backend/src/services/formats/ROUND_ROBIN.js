@@ -15,7 +15,7 @@
 // el = {} evita error si no se pasa options, y permite desestructurar doubleRound con default false
 const getParticipantId = (p) => p?.participantId ?? p?.teamId;
 
-export const roundRobinPairing = (participants, { doubleRound = false } = {}) => {
+export function roundRobinPairing(participants, { doubleRound = false } = {}) {
   const list = [...participants];
 
   if (list.length < 2) return [];
@@ -26,19 +26,25 @@ export const roundRobinPairing = (participants, { doubleRound = false } = {}) =>
   const total = list.length;
   const rounds = [];
 
+  // Algoritmo del círculo (Circle Method):
+  // En cada ronda empareja los extremos de la lista:
+  //   1° vs último, 2° vs anteúltimo, 3° vs ante-anteúltimo, etc.
+  // Al terminar la ronda, el 1° queda fijo en list[0] y todos los demás
+  // rotan una posición hacia adelante (el último pasa al 2° lugar).
   for (let r = 0; r < total - 1; r++) {
     const matches = [];
     for (let i = 0; i < total / 2; i++) {
       const home = list[i];
       const away = list[total - 1 - i];
-      // Un partido contra el bye no existe: el participante descansa esa fecha.
+      // Un partido contra el bye (null) no existe: el participante queda libre esa fecha.
       if (home && away) matches.push({ home, away });
     }
     rounds.push(matches);
-    // Rotación del círculo: se fija el primero y el último pasa a la segunda posición.
+    // Rotación del círculo: saca el último elemento y lo inserta en la posición 1.
     list.splice(1, 0, list.pop());
   }
 
+  // Convierte cada arreglo de partidos en un objeto "jornada" con metadatos.
   const fixture = rounds.map((matches, index) => ({
     roundNumber: index + 1,
     roundName: `Jornada ${index + 1}`,
@@ -47,7 +53,8 @@ export const roundRobinPairing = (participants, { doubleRound = false } = {}) =>
     matches,
   }));
 
-  // Vuelta (ida y vuelta): se replica la ida invirtiendo local/visitante y se anexa con numeración continua.
+  // Vuelta (ida y vuelta): replica cada jornada de la ida, suma la cantidad de
+  // fechas al número de jornada e invierte local/visitante en cada partido.
   if (doubleRound) {
     const returnLeg = fixture.map((round) => ({
       ...round,
@@ -59,9 +66,12 @@ export const roundRobinPairing = (participants, { doubleRound = false } = {}) =>
   }
 
   return fixture;
-};
+}
 
-// El pairer recibe las opciones genéricas de generateFixture ({ rounds }) y las
-// traduce a los específicos del formato (rounds: 'double' -> doubleRound).
-export default (participants, { rounds = 'single' } = {}) =>
-  roundRobinPairing(participants, { doubleRound: rounds === 'double' });
+// Punto de entrada para fixtureService: recibe las opciones genéricas ({ rounds })
+// y las adapta a lo que espera roundRobinPairing ({ doubleRound }).
+export function roundRobinPairer(participants, { rounds = 'single' } = {}) {
+  return roundRobinPairing(participants, { doubleRound: rounds === 'double' });
+}
+
+export default roundRobinPairer;

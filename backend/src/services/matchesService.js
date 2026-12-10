@@ -134,7 +134,7 @@ export const update = async (id, data) => {
 
   if (match.tournamentId) {
     try {
-      const { syncTournamentLifecycle } = await import('./tournaments.service.js');
+      const { syncTournamentLifecycle } = await import('./tournamentsService.js');
       await syncTournamentLifecycle(match.tournamentId);
     } catch (lifecycleErr) {
       console.warn('Error al sincronizar ciclo de vida del torneo:', lifecycleErr);

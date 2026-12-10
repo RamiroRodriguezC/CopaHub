@@ -4,7 +4,7 @@ import { bulkPutTournaments } from './tournaments.js'
 import { bulkPutApplications } from './applications.js'
 import { bulkPutMatches } from './matches.js'
 import { bulkPutSports } from './sportsConfig.js'
-import { db } from '../lib/db.js'
+import { db } from '../lib/localDb.js'
 import { apiFetch } from '../utils/apiFetch.js'
 
 async function fetchJSON(url) {

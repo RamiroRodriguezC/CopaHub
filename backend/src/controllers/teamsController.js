@@ -1,5 +1,5 @@
 import handle from '../utils/handle.js';
-import * as teamsService from '../services/teams.service.js';
+import * as teamsService from '../services/teamsService.js';
 import { AppError } from '../utils/AppError.js';
 import { ErrorType } from '../constants/errorTypes.js';
 

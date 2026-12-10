@@ -1,5 +1,5 @@
 import handle from '../utils/handle.js';
-import * as fieldsService from '../services/fields.service.js';
+import * as fieldsService from '../services/fieldsService.js';
 import { AppError } from '../utils/AppError.js';
 import { ErrorType } from '../constants/errorTypes.js';
 
