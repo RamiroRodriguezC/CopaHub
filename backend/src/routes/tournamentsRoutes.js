@@ -4,6 +4,7 @@ import {
   getParticipants, postParticipant,
   getRounds, postRound,
   getApplications, generateFixture,
+  getMatches,
   getTournamentFields, postTournamentField, putTournamentField, deleteTournamentField,
   getModerators, postModerator, deleteModerator,
 } from '../controllers/tournamentsController.js';
@@ -20,6 +21,7 @@ router.get('/', getAll); // ?status=PUBLICADO para el panel público
 router.get('/:id', getById);
 router.get('/:id/participants', getParticipants);
 router.get('/:id/fields', getTournamentFields);
+router.get('/:id/matches', getMatches);
 
 // --- Gestión (requiere token de autenticación) ---
 router.use(authenticateToken);

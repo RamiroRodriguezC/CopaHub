@@ -1,5 +1,6 @@
 import handle from '../utils/handle.js';
 import * as tournamentsService from '../services/tournamentsService.js';
+import * as matchesService from '../services/matchesService.js';
 import * as fixtureService from '../services/fixtureService.js';
 import { AppError } from '../utils/AppError.js';
 import { ErrorType } from '../constants/errorTypes.js';
@@ -66,6 +67,11 @@ export const generateFixture = handle(async (req) => {
 
 export const getTournamentFields = handle(async (req) => {
   const data = await tournamentsService.findFields(req.params.id);
+  return { data, count: data.length };
+});
+
+export const getMatches = handle(async (req) => {
+  const data = await matchesService.findByTournament(req.params.id);
   return { data, count: data.length };
 });
 

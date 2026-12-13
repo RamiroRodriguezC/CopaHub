@@ -55,6 +55,12 @@ export const findById = async (id) => {
     .populate('sportConfigId', 'name sportProps.matchExecution');
 };
 
+export const findByTournament = async (tournamentId) => {
+  requireDB();
+  return Match.find({ tournamentId, isDeleted: false })
+    .populate('sportConfigId', 'name sportProps.matchExecution');
+};
+
 export const create = async (data) => {
   requireDB();
 

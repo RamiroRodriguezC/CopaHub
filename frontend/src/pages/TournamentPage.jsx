@@ -10,6 +10,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useTournament } from '../hooks/useTournaments'
 import { useApplicationsByApplicant } from '../hooks/useApplications'
 import { fetchTournament } from '../data/tournaments'
+import { fetchMatchesByTournament } from '../data/matches'
 import TournamentNavbar from '../components/layout/TournamentNavbar'
 import TournamentStandings from '../components/tournament/TournamentStandings'
 import TournamentParticipants from '../components/tournament/TournamentParticipants'
@@ -41,13 +42,16 @@ function TournamentPage() {
     }
 
     if (navigator.onLine) {
-      fetchTournament(id)
-        .catch((err) => {
+      Promise.all([
+        fetchTournament(id).catch((err) => {
           console.warn('No se pudo refrescar el torneo del backend:', err)
-        })
-        .finally(() => {
-          if (isMounted) setLoadingBackend(false)
-        })
+        }),
+        fetchMatchesByTournament(id).catch((err) => {
+          console.warn('No se pudieron refrescar los partidos del torneo:', err)
+        }),
+      ]).finally(() => {
+        if (isMounted) setLoadingBackend(false)
+      })
     }
     return () => { isMounted = false }
   }, [id, tournament])

@@ -2,7 +2,7 @@ import { putUser, bulkPutUsers } from './users.js'
 import { bulkPutTeams } from './teams.js'
 import { bulkPutTournaments } from './tournaments.js'
 import { bulkPutApplications } from './applications.js'
-import { bulkPutMatches } from './matches.js'
+import { fetchMatchesByTournament } from './matches.js'
 import { bulkPutSports } from './sportsConfig.js'
 import { db } from '../lib/localDb.js'
 import { apiFetch } from '../utils/apiFetch.js'
@@ -125,27 +125,18 @@ export async function syncUserEnvironment(userId) {
     console.warn('[userSync] Error intentando vaciar cola antes de sincronizar:', err)
   }
 
-  const allMatches = await fetchJSON(`/matches`)
-  if (allMatches?.length && tournaments?.length) {
-    const ids = new Set(tournaments.map((t) => t._id))
-    const relevant = allMatches.filter(
-      (m) => ids.has(m.tournamentId) && !m.isDeleted
+  if (tournaments?.length) {
+    const results = await Promise.all(
+      tournaments.map((t) =>
+        fetchMatchesByTournament(t._id).catch((err) => {
+          console.warn(`  /tournaments/${t._id}/matches — ${err.message}`)
+          return []
+        })
+      )
     )
-    console.log(`[userSync] Partidos totales: ${allMatches.length}, relevantes: ${relevant.length}`)
-    if (relevant.length > 0) {
-      // Proteger partidos que tengan un cambio offline pendiente en sync_queue
-      const pendingMatchOps = await db.sync_queue
-        .where('entity')
-        .equals('matches')
-        .toArray()
-      const pendingMatchIds = new Set(pendingMatchOps.map((op) => op.entityId))
-
-      const toPut = relevant.filter((m) => !pendingMatchIds.has(m._id))
-      if (toPut.length > 0) {
-        await bulkPutMatches(toPut)
-        counts.matches = toPut.length
-      }
-    }
+    const syncedCount = results.reduce((sum, list) => sum + list.length, 0)
+    console.log(`[userSync] Partidos sincronizados (${tournaments.length} torneos): ${syncedCount}`)
+    counts.matches = syncedCount
   } else {
     console.log(`[userSync] Partidos saltados (sin torneos del usuario)`)
   }

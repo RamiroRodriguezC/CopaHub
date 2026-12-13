@@ -64,6 +64,24 @@ export async function removeMatch(id) {
   return db.matches.delete(id)
 }
 
+export async function fetchMatchesByTournament(tournamentId) {
+  if (!tournamentId) return []
+  const json = await apiFetch(`/tournaments/${tournamentId}/matches`)
+  const list = (json.data || []).filter((m) => !m.isDeleted)
+  if (list.length > 0) {
+    const pendingMatchOps = await db.sync_queue
+      .where('entity')
+      .equals('matches')
+      .toArray()
+    const pendingMatchIds = new Set(pendingMatchOps.map((op) => op.entityId))
+    const toPut = list.filter((m) => !pendingMatchIds.has(m._id))
+    if (toPut.length > 0) {
+      await bulkPutMatches(toPut)
+    }
+  }
+  return list
+}
+
 // Arma el payload "limpio" para PUT /matches/:id.
 // Los matches bajados por GET /matches vienen con sportConfigId poblado como objeto
 // ({ _id, name, sportProps }), pero el schema espera el id string. Tampoco hay que

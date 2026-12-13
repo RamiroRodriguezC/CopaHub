@@ -1,107 +1,14 @@
 import { useState, useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
 import {
   Box, Typography, Card, CardContent, Stack, Tabs, Tab, Grid, Button,
 } from '@mui/material'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome'
-import CompetitorPhoto from '../shared/CompetitorPhoto'
 import { useTeam } from '../../hooks/useTeams'
 import { useMatchesByTournament } from '../../hooks/useMatches'
 import MatchCard from './match/MatchCard'
-import { getTeamScore, getOpponentScore } from './match/matchUtils'
+import TournamentTeamCard from './TournamentTeamCard'
 import { findMyParticipation } from '../../utils/participant'
-
-function TeamCard({ team, myTeamId, allMatches }) {
-  const navigate = useNavigate()
-
-  const last5 = useMemo(() => {
-    const myCompleted = allMatches
-      .filter(
-        (m) =>
-          m.competitors?.some((c) => String(c.teamId) === String(myTeamId) || String(c.participantId) === String(myTeamId)) &&
-          m.status === 'FINALIZADO'
-      )
-      .sort((a, b) => (b.round?.number || 0) - (a.round?.number || 0))
-      .slice(0, 5)
-      .reverse()
-
-    return myCompleted.map((m) => {
-      const myScore = getTeamScore(m, myTeamId)
-      const oppScore = getOpponentScore(m, myTeamId)
-      if (myScore > oppScore) return 'W'
-      if (myScore < oppScore) return 'L'
-      return 'D'
-    })
-  }, [allMatches, myTeamId])
-
-  const nextMatch = useMemo(() => {
-    return allMatches.find(
-      (m) =>
-        m.competitors?.some((c) => String(c.teamId) === String(myTeamId) || String(c.participantId) === String(myTeamId)) &&
-        m.status === 'PROGRAMADO'
-    )
-  }, [allMatches, myTeamId])
-
-  const nextOpponent = nextMatch?.competitors?.find(
-    (c) => String(c.teamId) !== String(myTeamId) && String(c.participantId) !== String(myTeamId)
-  )
-
-  if (!myTeamId) return null
-
-  const WDLColors = { W: '#00e676', D: '#ffc107', L: '#ef5350' }
-
-  return (
-    <Card
-      sx={{
-        bgcolor: '#1a1a1a',
-        border: '1px solid',
-        borderColor: 'divider',
-        cursor: 'pointer',
-        height: '100%',
-        '&:hover': { borderColor: '#00e676' },
-      }}
-      onClick={() => navigate(`/team/${myTeamId}`)}
-    >
-      <CardContent>
-        <Stack direction="row" spacing={2} alignItems="center">
-          <CompetitorPhoto logoURL={team?.logoURL} displayName={team?.name} size={52} />
-          <Box sx={{ flexGrow: 1 }}>
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>{team?.name || 'Mi equipo'}</Typography>
-            {last5.length > 0 && (
-              <Stack direction="row" spacing={0.5} sx={{ mt: 0.5 }}>
-                {last5.map((r, i) => (
-                  <Box
-                    key={i}
-                    sx={{
-                      width: 26,
-                      height: 26,
-                      borderRadius: '50%',
-                      bgcolor: WDLColors[r],
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#000',
-                      fontWeight: 700,
-                      fontSize: '0.7rem',
-                    }}
-                  >
-                    {r}
-                  </Box>
-                ))}
-              </Stack>
-            )}
-            {nextMatch && nextOpponent && (
-              <Typography variant="caption" sx={{ color: 'grey.500', mt: 0.5, display: 'block' }}>
-                Próximo: vs {nextOpponent.displayNameSnapshot || nextOpponent.teamId}
-              </Typography>
-            )}
-          </Box>
-        </Stack>
-      </CardContent>
-    </Card>
-  )
-}
 
 function TournamentFixture({ tournament, user, onGoToAdmin }) {
   const allMatches = useMatchesByTournament(tournament?._id)
@@ -164,7 +71,7 @@ function TournamentFixture({ tournament, user, onGoToAdmin }) {
       {myTeamId && (
         <Grid container spacing={2} sx={{ mb: 3 }}>
           <Grid item xs={12} md={myUpcoming.length > 0 ? 5 : 12}>
-            <TeamCard team={myTeam} myTeamId={myTeamId} allMatches={allMatches} />
+            <TournamentTeamCard team={myTeam} myTeamId={myTeamId} allMatches={allMatches} sx={{ height: '100%' }} />
           </Grid>
           {myUpcoming.length > 0 && (
             <Grid item xs={12} md={7}>
