@@ -29,12 +29,12 @@ function TournamentPage() {
   const myApplications = useApplicationsByApplicant(user?._id)
   const [activeSection, setActiveSection] = useState('fixture')
   const [loadingBackend, setLoadingBackend] = useState(false)
-  const fetchedRef = useRef(false)
+  const fetchedIdRef = useRef(null)
 
   // Sincronizar el torneo desde el backend para mantener al día su ciclo de vida y resultados (stale-while-revalidate)
   useEffect(() => {
-    if (!id || fetchedRef.current) return
-    fetchedRef.current = true
+    if (!id || fetchedIdRef.current === id) return
+    fetchedIdRef.current = id
     let isMounted = true
 
     if (tournament === null) {

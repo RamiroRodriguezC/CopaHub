@@ -29,21 +29,28 @@ export async function syncUserEnvironment(userId) {
 
   const counts = { user: 1, teams: 0, members: 0, tournaments: 0, matches: 0, sportConfigs: 0, applications: 0 }
 
-  const [tournaments, teams] = await Promise.all([
+  const [tournaments, teams, publicTournaments] = await Promise.all([
     fetchJSON(`/users/${userId}/tournaments`),
     fetchJSON(`/users/${userId}/teams`),
+    fetchJSON(`/tournaments?status=PUBLICADO`),
   ])
 
   const allTeams = teams?.length ? [...teams] : []
   const seenTeamIds = new Set(allTeams.map((t) => t._id))
 
+  // Combinar torneos del usuario + catálogo público sin duplicados
+  const freshTournamentsMap = new Map()
+  for (const t of [...(tournaments || []), ...(publicTournaments || [])]) {
+    if (t?._id) freshTournamentsMap.set(t._id, t)
+  }
+  const allFreshTournaments = [...freshTournamentsMap.values()]
+
   if (tournaments?.length) {
-    console.log(`[userSync] Torneos obtenidos: ${tournaments.length}`)
-    await bulkPutTournaments(tournaments)
+    console.log(`[userSync] Torneos del usuario obtenidos: ${tournaments.length}`)
     counts.tournaments = tournaments.length
 
     const sportConfigIds = new Set()
-    for (const t of tournaments) {
+    for (const t of allFreshTournaments) {
       if (t.sportConfigId) sportConfigIds.add(t.sportConfigId)
     }
     if (sportConfigIds.size > 0) {
@@ -117,7 +124,7 @@ export async function syncUserEnvironment(userId) {
     console.log(`[userSync] El usuario no tiene equipos`)
   }
 
-  // Intentamos vaciar cualquier cambio local pendiente antes de descargar
+  // Intentamos vaciar cualquier cambio local pendiente antes de reconciliar
   try {
     const { pushSync } = await import('../services/pushSync.js')
     await pushSync()
@@ -125,18 +132,57 @@ export async function syncUserEnvironment(userId) {
     console.warn('[userSync] Error intentando vaciar cola antes de sincronizar:', err)
   }
 
+  const remainingPending = await db.sync_queue.count()
+  const canReplaceCleanly = remainingPending === 0
+
+  // Reconciliar torneos en Dexie: solo reemplaza por completo si no hay cola pendiente
+  // y ambas consultas (usuario + catálogo público) respondieron OK.
+  if (canReplaceCleanly && tournaments !== null && publicTournaments !== null) {
+    const now = new Date().toISOString()
+    await db.transaction('rw', db.tournaments, async () => {
+      await db.tournaments.clear()
+      if (allFreshTournaments.length > 0) {
+        await db.tournaments.bulkPut(
+          allFreshTournaments.map((t) => ({ ...t, updatedAt: now }))
+        )
+      }
+    })
+  } else if (allFreshTournaments.length > 0) {
+    await bulkPutTournaments(allFreshTournaments)
+  }
+
+  // Reconciliar partidos de los torneos del usuario.
   if (tournaments?.length) {
+    let allMatchesFetchedOk = true
     const results = await Promise.all(
       tournaments.map((t) =>
         fetchMatchesByTournament(t._id).catch((err) => {
+          allMatchesFetchedOk = false
           console.warn(`  /tournaments/${t._id}/matches — ${err.message}`)
           return []
         })
       )
     )
-    const syncedCount = results.reduce((sum, list) => sum + list.length, 0)
-    console.log(`[userSync] Partidos sincronizados (${tournaments.length} torneos): ${syncedCount}`)
-    counts.matches = syncedCount
+    const allFreshMatches = results.flat().filter((m) => m?._id && !m.isDeleted)
+
+    if (canReplaceCleanly && allMatchesFetchedOk) {
+      const now = new Date().toISOString()
+      await db.transaction('rw', db.matches, async () => {
+        await db.matches.clear()
+        if (allFreshMatches.length > 0) {
+          await db.matches.bulkPut(
+            allFreshMatches.map((m) => ({ ...m, updatedAt: now }))
+          )
+        }
+      })
+    }
+
+    console.log(`[userSync] Partidos sincronizados (${tournaments.length} torneos): ${allFreshMatches.length}`)
+    counts.matches = allFreshMatches.length
+  } else if (canReplaceCleanly && tournaments !== null) {
+    // El usuario no tiene torneos y no hay cambios offline pendientes: limpiar partidos viejos/huérfanos.
+    await db.matches.clear()
+    console.log(`[userSync] Sin torneos del usuario: caché local de partidos limpiada`)
   } else {
     console.log(`[userSync] Partidos saltados (sin torneos del usuario)`)
   }
