@@ -19,6 +19,7 @@ import ExploreTournaments from './pages/ExploreTournaments'
 import InscriptionPage from './pages/InscriptionPage'
 import TournamentApplicationsPage from './pages/TournamentApplicationsPage'
 import TournamentFieldsPage from './pages/TournamentFieldsPage'
+import PlaceholderPage from './pages/PlaceholderPage'
 
 const theme = createTheme({
   palette: {
@@ -56,6 +57,9 @@ function App() {
               <Route path="/torneos" element={<ExploreTournaments />} />
               <Route path="/tournament/:id" element={<TournamentPage />} />
               <Route path="/user/:userId" element={<Profile />} />
+              <Route path="/terminos" element={<PlaceholderPage title="Términos" />} />
+              <Route path="/privacidad" element={<PlaceholderPage title="Privacidad" />} />
+              <Route path="/contacto" element={<PlaceholderPage title="Contacto" />} />
 
               {/* Rutas protegidas que requieren autenticación */}
               <Route path="/profile" element={<ProtectedRoute><Navigate to="/dashboard/profile" replace /></ProtectedRoute>} />

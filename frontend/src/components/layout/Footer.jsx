@@ -1,4 +1,5 @@
 import { Box, Typography, Container, Stack, Link } from '@mui/material'
+import { Link as RouterLink } from 'react-router-dom'
 
 function Footer() {
   return (
@@ -23,13 +24,13 @@ function Footer() {
             CopaHub
           </Typography>
           <Stack direction="row" spacing={3}>
-            <Link href="#" color="grey.500" underline="hover" variant="body2">
+            <Link component={RouterLink} to="/terminos" color="grey.500" underline="hover" variant="body2">
               Términos
             </Link>
-            <Link href="#" color="grey.500" underline="hover" variant="body2">
+            <Link component={RouterLink} to="/privacidad" color="grey.500" underline="hover" variant="body2">
               Privacidad
             </Link>
-            <Link href="#" color="grey.500" underline="hover" variant="body2">
+            <Link component={RouterLink} to="/contacto" color="grey.500" underline="hover" variant="body2">
               Contacto
             </Link>
           </Stack>
