@@ -69,18 +69,28 @@ function TournamentFixture({ tournament, user, onGoToAdmin }) {
     <Box sx={{ mt: 3 }}>
       {/* Sección Mi Equipo: Tarjeta con racha W/D/L y Próximos Partidos */}
       {myTeamId && (
-        <Grid container spacing={2} sx={{ mb: 3 }}>
-          <Grid item xs={12} md={myUpcoming.length > 0 ? 5 : 12}>
+        <Grid container spacing={2} sx={{ mb: 3 }} alignItems="stretch">
+          <Grid size={{ xs: 12, md: myUpcoming.length > 0 ? 4 : 12 }}>
             <TournamentTeamCard team={myTeam} myTeamId={myTeamId} allMatches={allMatches} sx={{ height: '100%' }} />
           </Grid>
           {myUpcoming.length > 0 && (
-            <Grid item xs={12} md={7}>
-              <Card sx={{ bgcolor: '#1a2a1a', border: '1px solid', borderColor: '#00e67644', height: '100%' }}>
-                <CardContent sx={{ py: 1.5, '&:last-child': { pb: 1.5 } }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1, color: '#00e676' }}>
+            <Grid size={{ xs: 12, md: 8 }}>
+              <Card
+                sx={{
+                  bgcolor: '#1a2a1a',
+                  border: '1px solid',
+                  borderColor: '#00e67644',
+                  height: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'center',
+                }}
+              >
+                <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1.5, color: '#00e676' }}>
                     Próximos partidos de mi equipo
                   </Typography>
-                  <Stack spacing={1}>
+                  <Stack spacing={1.25}>
                     {myUpcoming.slice(0, 2).map((m) => (
                       <MatchCard key={m._id} match={m} myTeamId={myTeamId} showDate />
                     ))}

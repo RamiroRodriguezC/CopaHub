@@ -52,18 +52,24 @@ function TournamentTeamCard({ team, myTeamId, allMatches, sx }) {
         border: '1px solid',
         borderColor: 'divider',
         cursor: 'pointer',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        transition: 'border-color 0.2s ease',
         '&:hover': { borderColor: '#00e676' },
         ...sx,
       }}
       onClick={() => navigate(`/team/${myTeamId}`)}
     >
-      <CardContent>
+      <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
         <Stack direction="row" spacing={2} alignItems="center">
-          <CompetitorPhoto logoURL={team?.logoURL} displayName={team?.name} size={52} />
-          <Box sx={{ flexGrow: 1 }}>
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>{team?.name || 'Mi equipo'}</Typography>
+          <CompetitorPhoto logoURL={team?.logoURL} displayName={team?.name} size={60} />
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.25 }} noWrap>
+              {team?.name || 'Mi equipo'}
+            </Typography>
             {last5.length > 0 && (
-              <Stack direction="row" spacing={0.5} sx={{ mt: 0.5 }}>
+              <Stack direction="row" spacing={0.75} sx={{ mt: 1 }}>
                 {last5.map((r, i) => (
                   <Box
                     key={i}
@@ -86,12 +92,12 @@ function TournamentTeamCard({ team, myTeamId, allMatches, sx }) {
               </Stack>
             )}
             {nextMatch && nextOpponent && (
-              <>
-                <Typography variant="caption" sx={{ color: 'grey.500', mt: 0.5, display: 'block' }}>
+              <Box sx={{ mt: 1.25 }}>
+                <Typography variant="caption" sx={{ color: 'grey.300', display: 'block', lineHeight: 1.35 }} noWrap>
                   Próximo: vs {nextOpponent.displayNameSnapshot || nextOpponent.teamId}
                 </Typography>
                 {nextMatch.startAt && (
-                  <Typography variant="caption" sx={{ color: 'grey.600', display: 'block' }}>
+                  <Typography variant="caption" sx={{ color: 'grey.500', display: 'block', lineHeight: 1.35 }}>
                     {new Date(nextMatch.startAt).toLocaleString('es-AR', {
                       day: 'numeric',
                       month: 'short',
@@ -100,7 +106,7 @@ function TournamentTeamCard({ team, myTeamId, allMatches, sx }) {
                     })}
                   </Typography>
                 )}
-              </>
+              </Box>
             )}
           </Box>
         </Stack>
