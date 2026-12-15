@@ -45,24 +45,15 @@ export async function syncUserEnvironment(userId) {
   }
   const allFreshTournaments = [...freshTournamentsMap.values()]
 
+  const allConfigs = await fetchJSON(`/sports`)
+  if (allConfigs?.length > 0) {
+    await bulkPutSports(allConfigs)
+    counts.sportConfigs = allConfigs.length
+  }
+
   if (tournaments?.length) {
     console.log(`[userSync] Torneos del usuario obtenidos: ${tournaments.length}`)
     counts.tournaments = tournaments.length
-
-    const sportConfigIds = new Set()
-    for (const t of allFreshTournaments) {
-      if (t.sportConfigId) sportConfigIds.add(t.sportConfigId)
-    }
-    if (sportConfigIds.size > 0) {
-      const allConfigs = await fetchJSON(`/sports`)
-      const validConfigs = (allConfigs || []).filter(
-        (s) => s._id && sportConfigIds.has(s._id)
-      )
-      if (validConfigs.length > 0) {
-        await bulkPutSports(validConfigs)
-        counts.sportConfigs = validConfigs.length
-      }
-    }
 
     const tournamentTeamIds = [
       ...new Set(
