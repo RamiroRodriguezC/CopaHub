@@ -30,11 +30,13 @@ function TournamentTeamCard({ team, myTeamId, allMatches, sx }) {
   }, [allMatches, myTeamId])
 
   const nextMatch = useMemo(() => {
-    return allMatches.find(
-      (m) =>
-        m.competitors?.some((c) => String(c.teamId) === String(myTeamId) || String(c.participantId) === String(myTeamId)) &&
-        m.status === 'PROGRAMADO'
-    )
+    return allMatches
+      .filter(
+        (m) =>
+          m.competitors?.some((c) => String(c.teamId) === String(myTeamId) || String(c.participantId) === String(myTeamId)) &&
+          m.status === 'PROGRAMADO'
+      )
+      .sort((a, b) => new Date(a.startAt || 0) - new Date(b.startAt || 0))[0]
   }, [allMatches, myTeamId])
 
   const nextOpponent = nextMatch?.competitors?.find(
@@ -84,9 +86,21 @@ function TournamentTeamCard({ team, myTeamId, allMatches, sx }) {
               </Stack>
             )}
             {nextMatch && nextOpponent && (
-              <Typography variant="caption" sx={{ color: 'grey.500', mt: 0.5, display: 'block' }}>
-                Próximo: vs {nextOpponent.displayNameSnapshot || nextOpponent.teamId}
-              </Typography>
+              <>
+                <Typography variant="caption" sx={{ color: 'grey.500', mt: 0.5, display: 'block' }}>
+                  Próximo: vs {nextOpponent.displayNameSnapshot || nextOpponent.teamId}
+                </Typography>
+                {nextMatch.startAt && (
+                  <Typography variant="caption" sx={{ color: 'grey.600', display: 'block' }}>
+                    {new Date(nextMatch.startAt).toLocaleString('es-AR', {
+                      day: 'numeric',
+                      month: 'short',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </Typography>
+                )}
+              </>
             )}
           </Box>
         </Stack>
