@@ -61,21 +61,21 @@ function TournamentTeamCard({ team, myTeamId, allMatches, sx }) {
       }}
       onClick={() => navigate(`/team/${myTeamId}`)}
     >
-      <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
-        <Stack direction="row" spacing={2} alignItems="center">
-          <CompetitorPhoto logoURL={team?.logoURL} displayName={team?.name} size={60} />
+      <CardContent sx={{ px: 3, py: 2.5, '&:last-child': { pb: 2.5 } }}>
+        <Stack direction="row" spacing={2.5} alignItems="center">
+          <CompetitorPhoto logoURL={team?.logoURL} displayName={team?.name} size={84} />
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-            <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.25 }} noWrap>
+            <Typography variant="h5" sx={{ fontWeight: 700, lineHeight: 1.2 }} noWrap>
               {team?.name || 'Mi equipo'}
             </Typography>
             {last5.length > 0 && (
-              <Stack direction="row" spacing={0.75} sx={{ mt: 1 }}>
+              <Stack direction="row" spacing={1} sx={{ mt: 1.25 }}>
                 {last5.map((r, i) => (
                   <Box
                     key={i}
                     sx={{
-                      width: 26,
-                      height: 26,
+                      width: 32,
+                      height: 32,
                       borderRadius: '50%',
                       bgcolor: WDL_COLORS[r],
                       display: 'flex',
@@ -83,7 +83,7 @@ function TournamentTeamCard({ team, myTeamId, allMatches, sx }) {
                       justifyContent: 'center',
                       color: '#000',
                       fontWeight: 700,
-                      fontSize: '0.7rem',
+                      fontSize: '0.82rem',
                     }}
                   >
                     {r}
@@ -92,12 +92,12 @@ function TournamentTeamCard({ team, myTeamId, allMatches, sx }) {
               </Stack>
             )}
             {nextMatch && nextOpponent && (
-              <Box sx={{ mt: 1.25 }}>
-                <Typography variant="caption" sx={{ color: 'grey.300', display: 'block', lineHeight: 1.35 }} noWrap>
+              <Box sx={{ mt: 1.5 }}>
+                <Typography variant="body2" sx={{ color: 'grey.200', fontWeight: 500, lineHeight: 1.35 }} noWrap>
                   Próximo: vs {nextOpponent.displayNameSnapshot || nextOpponent.teamId}
                 </Typography>
                 {nextMatch.startAt && (
-                  <Typography variant="caption" sx={{ color: 'grey.500', display: 'block', lineHeight: 1.35 }}>
+                  <Typography variant="body2" sx={{ color: 'grey.500', lineHeight: 1.35 }}>
                     {new Date(nextMatch.startAt).toLocaleString('es-AR', {
                       day: 'numeric',
                       month: 'short',
