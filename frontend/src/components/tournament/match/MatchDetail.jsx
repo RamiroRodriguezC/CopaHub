@@ -120,7 +120,7 @@ function MatchDetail({ match, tournament, user }) {
       <Card sx={{ bgcolor: '#1a1a1a', border: '1px solid', borderColor: 'divider', mb: 4 }}>
         <CardContent>
           <Stack direction="row" alignItems="center" spacing={2} sx={{ py: 2 }}>
-            <Box sx={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
+            <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', minWidth: 0 }}>
               <CompetitorPhoto
                 logoURL={home?.logoURLSnapshot}
                 displayName={home?.displayNameSnapshot}
@@ -142,7 +142,7 @@ function MatchDetail({ match, tournament, user }) {
                 {sport?.name || 'Deporte'}
               </Typography>
             </Box>
-            <Box sx={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
+            <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', minWidth: 0 }}>
               <CompetitorPhoto
                 logoURL={away?.logoURLSnapshot}
                 displayName={away?.displayNameSnapshot}
